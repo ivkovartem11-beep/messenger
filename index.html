@@ -1,1 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AURZW</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0e1621; color: #e8eaed; height: 100vh; height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+  
+  /* Увеличенные отступы и рамки для удобства нажатия на мобильных */
+  .card { background: #17212b; border-radius: 16px; padding: 28px 20px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .card h1 { font-size: 26px; font-weight: bold; text-align: center; letter-spacing: 2px; color: #2ea6ff; }
+  .tabs { display: flex; background: #0e1621; border-radius: 12px; padding: 4px; }
+  .tab { flex: 1; padding: 12px 8px; border: none; background: none; color: #7d8e9f; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; }
+  .tab.active { background: #2b5278; color: #fff; }
+  .card input { padding: 14px 16px; border-radius: 12px; border: 1px solid #2a3b4d; background: #0e1621; color: #fff; font-size: 16px; width: 100%; outline: none; }
+  .card input:focus { border-color: #2ea6ff; }
+  .card button[type=submit] { padding: 14px; border-radius: 12px; border: none; background: #2ea6ff; color: #fff; font-size: 16px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 4px; }
+  #authErr { color: #ff6b6b; font-size: 14px; min-height: 20px; text-align: center; }
+  
+  #app { display: none; grid-template-columns: 320px 1fr; height: 100vh; height: 100dvh; width: 100%; position: relative; }
+  aside { background: #17212b; border-right: 1px solid #0e1621; display: flex; flex-direction: column; overflow: hidden; width: 100%; }
+  
+  .me { padding: 16px; font-weight: 500; border-bottom: 1px solid #0e1621; background: #1c2733; display: flex; align-items: center; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
+  .me:hover { background: #202b36; }
+  .my-avatar { width: 38px; height: 38px; border-radius: 50%; background: #2b5278; display: flex; align-items: center; justify-content: center; font-size: 16px; overflow: hidden; margin-right: 12px; flex-shrink: 0; }
+  .my-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .me-info { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .me-name { font-size: 16px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  
+  /* Поиск и добавление контактов */
+  .search-bar { padding: 12px 16px; background: #17212b; border-bottom: 1px solid #0e1621; display: flex; gap: 8px; flex-shrink: 0; }
+  .search-bar input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #2a3b4d; background: #0e1621; color: #fff; font-size: 15px; outline: none; }
+  .search-bar button { padding: 0 16px; border-radius: 10px; border: none; background: #2ea6ff; color: white; font-weight: bold; cursor: pointer; font-size: 16px; }
 
+  .section { padding: 14px 16px 8px; font-size: 13px; color: #7d8e9f; text-transform: uppercase; letter-spacing: .5px; font-weight: bold; }
+  #users { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+  
+  .user { padding: 12px 16px; cursor: pointer; border-radius: 10px; margin: 2px 8px; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+  .user:hover { background: #202b36; }
+  .user.active { background: #2b5278; }
+  .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: #182533; display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; flex-shrink: 0; }
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .name { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .subname { font-size: 13px; color: #7d8e9f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  
+  main { display: flex; flex-direction: column; background: #0e1621; overflow: hidden; width: 100%; }
+  #chatHeader { padding: 16px 20px; border-bottom: 1px solid #17212b; font-weight: 500; background: #17212b; display: flex; align-items: center; gap: 12px; cursor: pointer; flex-shrink: 0; }
+  #chatHeader .user-avatar { width: 38px; height: 38px; font-size: 16px; }
+  
+  #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  
+  .msg-wrapper { display: flex; flex-direction: column; max-width: 80%; }
+  .msg-wrapper.in { align-self: flex-start; align-items: flex-start; }
+  .msg-wrapper.out { align-self: flex-end; align-items: flex-end; }
+  
+  .msg { padding: 10px 14px; border-radius: 14px; font-size: 16px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; position: relative; }
+  .msg.in  { background: #182533; border-bottom-left-radius: 4px; }
+  .msg.out { background: #2b5278; border-bottom-right-radius: 4px; }
+  .msg img, .msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
+
+  /* Удаление сообщений */
+  .msg-actions { font-size: 12px; color: #7d8e9f; margin-top: 4px; cursor: pointer; }
+  .msg-actions span:hover { color: #ff4d4d; }
+
+  form { display: flex; gap: 8px; padding: 12px 16px; background: #17212b; align-items: center; flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #msgInput { flex: 1; padding: 14px 16px; border-radius: 12px; border: none; background: #0e1621; color: #fff; font-size: 16px; outline: none; }
+  .icon-btn { background: none; border: none; color: #7d8e9f; font-size: 26px; cursor: pointer; padding: 0 6px; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { color: #2ea6ff; }
+  form button[type=submit] { padding: 0 20px; height: 46px; border-radius: 12px; border: none; background: #2ea6ff; color: #fff; font-size: 20px; cursor: pointer; }
+  
+  #backBtn { background: none; border: none; color: #2ea6ff; font-size: 28px; cursor: pointer; margin-right: 8px; display: none; padding: 0 10px; }
+  .verified-badge { width: 16px; height: 16px; fill: #2ea6ff; flex-shrink: 0; }
+
+  .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
+  .modal-card { background: #17212b; padding: 28px 20px; border-radius: 16px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+  
+  .profile-avatar-box { width: 90px; height: 90px; border-radius: 50%; background: #0e1621; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; }
+  .profile-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-avatar-box::after { content: '✎'; position: absolute; bottom: 0; right: 0; background: #2ea6ff; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .modal-card input { padding: 14px; border-radius: 10px; border: 1px solid #2a3b4d; background: #0e1621; color: #fff; font-size: 16px; width: 100%; }
+  .modal-card button { padding: 14px; border-radius: 10px; border: none; background: #2ea6ff; color: white; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 16px; }
+  .modal-card label { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; margin-top: 5px; }
+
+  #logoutBtnModal { background: #ff4d4d; color: white; }
+  .view-profile-card { text-align: center; }
+  .view-profile-card .profile-avatar-box { cursor: default; }
+  .view-profile-card .profile-avatar-box::after { display: none; }
+  .view-profile-name { font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;}
+  .view-profile-username { color: #7d8e9f; font-size: 16px; margin-bottom: 20px; }
+  
+  /* Кнопка удаления контакта */
+  #deleteContactBtn { background: #ff4d4d; margin-top: 0; }
+
+  @media (max-width: 700px) {
+    #app.chat-open aside { display: none; }
+    #app:not(.chat-open) main { display: none; }
+    #app { grid-template-columns: 1fr; }
+    #backBtn { display: block; }
+    .card { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="auth" class="card">
+  <h1>AURZW</h1>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabLogin">Вход</button>
+    <button type="button" class="tab" id="tabReg">Регистрация</button>
+  </div>
+  <form id="authForm" style="display: flex; flex-direction: column; gap: 12px;">
+    <input id="authName" placeholder="Логин (Username)" maxlength="20" autocomplete="username">
+    <input id="authPass" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button type="submit" id="authSubmit">Войти</button>
+  </form>
+  <div id="authErr"></div>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="me" id="myProfileBtn">
+      <div class="me-info">
+        <div class="my-avatar" id="myAvatarMini"></div>
+        <div class="me-name" id="meName"></div>
+      </div>
+    </div>
+    
+    <!-- Поиск пользователей -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Найти друга (@ник)">
+      <button id="searchBtn">🔍</button>
+    </div>
+
+    <div class="section">Мои контакты</div>
+    <div id="users"></div>
+  </aside>
+  
+  <main>
+    <header id="chatHeader">
+      <button id="backBtn">←</button>
+      <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px; flex:1;"></div>
+    </header>
+    <div id="messages"></div>
+    <form id="msgForm">
+      <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;">
+      <button type="button" class="icon-btn" id="attachBtn" title="Прикрепить" disabled>📎</button>
+      <input id="msgInput" placeholder="Сообщение" autocomplete="off" disabled>
+      <button type="submit" disabled>➤</button>
+    </form>
+  </main>
+
+  <!-- Мой профиль -->
+  <div id="profileModal" class="modal">
+    <div class="modal-card">
+      <h2 style="text-align:center; font-size:20px;">Мой профиль</h2>
+      <div class="profile-avatar-box" id="avatarBox">
+        <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+        <div id="avatarPreview" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:36px;color:#7d8e9f;">👤</div>
+      </div>
+      
+      <label style="font-size:13px; color:#7d8e9f; margin-bottom:-8px;">Username (@ник)</label>
+      <input type="text" id="profUsername" placeholder="Новый юзернейм" maxlength="20">
+      <input type="text" id="profName" placeholder="Имя" maxlength="30">
+      <input type="text" id="profSurname" placeholder="Фамилия" maxlength="30">
+      
+      <div id="verifiedCheckboxDiv" style="display:none;">
+        <label>
+          <input type="checkbox" id="profVerified" style="width: 22px; height: 22px;">
+          <span style="color:#2ea6ff; font-weight:bold;">Синяя галочка (Подтвержден)</span>
+        </label>
+      </div>
+
+      <div id="profErr" style="color:#ff6b6b; font-size:14px; text-align:center; min-height:18px;"></div>
+
+      <button id="saveProfileBtn">Сохранить</button>
+      <button id="closeProfileBtn" style="background:#2b5278;">Закрыть</button>
+      <button id="logoutBtnModal">Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <!-- Профиль другого пользователя -->
+  <div id="viewProfileModal" class="modal">
+    <div class="modal-card view-profile-card">
+      <div class="profile-avatar-box" id="viewAvatarBox">
+        <div id="viewAvatarPreview" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:36px;color:#7d8e9f;">👤</div>
+      </div>
+      <div class="view-profile-name" id="viewName"></div>
+      <div class="view-profile-username" id="viewUsername"></div>
+      <button id="closeViewProfileBtn" style="background:#2b5278; margin-top:0;">Закрыть</button>
+      <button id="deleteContactBtn">Удалить из контактов</button>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded, set, get, onValue, update, remove, onValue as onVal } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC8JSPKoofqlqdg5ie3-7kBoD7uTpPxufI",
+    authDomain: "messenger-16f8e.firebaseapp.com",
+    databaseURL: "https://messenger-16f8e-default-rtdb.firebaseio.com",
+    projectId: "messenger-16f8e",
+    storageBucket: "messenger-16f8e.firebasestorage.app",
+    messagingSenderId: "719773454393",
+    appId: "1:719773454393:web:d3e36f5756de9bdea9fde8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const $ = s => document.querySelector(s);
+  let me = null;
+  let peer = null;
+  let authMode = 'login';
+  let myContacts = []; // Список юзернеймов контактов
+  let usersMap = new Map(); // Данные всех пользователей (для поиска)
+  let myAvatarBase64 = null;
+  let currentChatMessages = [];
+
+  // Галочка теперь ТОЛЬКО для @razrab
+  const TARGET_VERIFIED = 'razrab';
+  const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
+
+  $('#backBtn').onclick = (e) => {
+    e.stopPropagation();
+    peer = null;
+    $('#app').classList.remove('chat-open');
+    $('#chatHeaderContent').innerHTML = 'Выберите собеседника';
+    renderContacts();
+  };
+
+  $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
+  $('#tabReg').onclick = () => { authMode = 'register'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; $('#authErr').textContent = ''; };
+
+  $('#authForm').onsubmit = async (e) => {
+    e.preventDefault();
+    $('#authErr').textContent = '';
+    const username = $('#authName').value.trim().toLowerCase();
+    const password = $('#authPass').value;
+    if (!username || !password) return $('#authErr').textContent = 'Заполните поля';
+    $('#authSubmit').textContent = 'Загрузка...';
+    try {
+      if (authMode === 'register') {
+        const userRef = ref(db, 'users/' + username);
+        const snapshot = await get(userRef);
+        if (snapshot.exists()) throw new Error('Это имя уже занято');
+        await set(userRef, { password: btoa(password), name: username, surname: '', avatar: '', verified: false, contacts: [] });
+      } else {
+        const userRef = ref(db, 'users/' + username);
+        const snapshot = await get(userRef);
+        if (!snapshot.exists()) throw new Error('Пользователь не найден');
+        if (snapshot.val().password !== btoa(password)) throw new Error('Неверный пароль');
+      }
+      localStorage.setItem('me', username);
+      enterApp(username);
+    } catch (err) {
+      $('#authErr').textContent = err.message;
+      $('#authSubmit').textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
+    }
+  };
+
+  function enterApp(username) {
+    me = username;
+    $('#auth').style.display = 'none';
+    $('#app').style.display = 'grid';
+    
+    // Слушаем ВСЕХ пользователей (чтобы работал поиск) и свои контакты
+    onValue(ref(db, 'users'), (snapshot) => {
+      usersMap.clear();
+      const allUsers = snapshot.val();
+      snapshot.forEach(child => {
+        usersMap.set(child.key, child.val());
+      });
+      
+      const myData = allUsers[me];
+      updateMyProfileUI(myData);
+      myContacts = myData.contacts || [];
+      renderContacts();
+    });
+
+    // Слушаем сообщения
+    onChildAdded(ref(db, 'messages'), (snapshot) => {
+      const m = snapshot.val();
+      const mId = snapshot.key; // ID сообщения для удаления
+      m.id = mId;
+      const peerId = m.from === me ? m.to : m.from;
+      if (peerId === peer) {
+        currentChatMessages.push(m);
+        appendMessage(m);
+      }
+    });
+  }
+
+  // Отрисовка своего профиля
+  function updateMyProfileUI(myData) {
+    if (!myData) return;
+    const displayName = myData.name ? `${myData.name} ${myData.surname || ''}`.trim() : me;
+    const badge = (me === TARGET_VERIFIED && myData.verified) ? verifiedSVG : '';
+    $('#meName').innerHTML = `${displayName} ${badge}`;
+    
+    myAvatarBase64 = myData.avatar;
+    if (myData.avatar) {
+      $('#myAvatarMini').innerHTML = `<img src="${myData.avatar}">`;
+    } else {
+      $('#myAvatarMini').textContent = displayName[0].toUpperCase();
+    }
+  }
+
+  // Отрисовка контактов
+  function renderContacts() {
+    const box = $('#users');
+    if (!myContacts.length) {
+      box.innerHTML = '<div style="padding:20px;color:#7d8e9f;font-size:14px;text-align:center;">У вас пока нет контактов.<br>Найдите друга через поиск выше.</div>';
+      return;
+    }
+    
+    box.innerHTML = myContacts.map(u => {
+      const data = usersMap.get(u);
+      if (!data) return ''; // Если пользователь удалился
+      
+      const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : u;
+      const badge = (u === TARGET_VERIFIED && data.verified) ? verifiedSVG : '';
+      const avatarHtml = data.avatar 
+        ? `<img src="${data.avatar}">` 
+        : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
+        
+      return `
+      <div class="user ${u === peer ? 'active' : ''}" data-name="${u}">
+        <div class="user-avatar">${avatarHtml}</div>
+        <div class="info">
+          <div class="name">${displayName} ${badge}</div>
+          <div class="subname">@${u}</div>
+        </div>
+      </div>`;
+    }).join('');
+    
+    box.querySelectorAll('.user').forEach(el => { el.onclick = () => openChat(el.dataset.name); });
+  }
+
+  // --- ПОИСК И ДОБАВЛЕНИЕ В КОНТАКТЫ ---
+  $('#searchBtn').onclick = async () => {
+    const query = $('#searchInput').value.trim().toLowerCase().replace('@', '');
+    if (!query) return;
+    if (query === me) return alert('Это ваш собственный юзернейм');
+    
+    if (!usersMap.has(query)) {
+      return alert('Пользователь с таким ником не найден');
+    }
+
+    if (myContacts.includes(query)) {
+      alert('Этот пользователь уже у вас в контактах');
+      // Можно сразу открыть с ним чат
+      openChat(query);
+      $('#searchInput').value = '';
+      return;
+    }
+
+    // Добавляем в контакты
+    const newContacts = [...myContacts, query];
+    await update(ref(db, 'users/' + me), { contacts: newContacts });
+    $('#searchInput').value = '';
+    alert(`Пользователь @${query} добавлен в контакты!`);
+    openChat(query);
+  };
+
+  // Удаление из контактов
+  $('#deleteContactBtn').onclick = async () => {
+    if (!peer) return;
+    const newContacts = myContacts.filter(c => c !== peer);
+    await update(ref(db, 'users/' + me), { contacts: newContacts });
+    $('#viewProfileModal').style.display = 'none';
+    $('#backBtn').click(); // Возвращаемся в меню
+  };
+
+  async function openChat(peerName) {
+    peer = peerName;
+    const data = usersMap.get(peer);
+    const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
+    const badge = (peer === TARGET_VERIFIED && data.verified) ? verifiedSVG : '';
+    
+    const avatarHtml = data.avatar 
+      ? `<img src="${data.avatar}">` 
+      : `<div style="color:#fff">${displayName[0].toUpperCase()}</div>`;
+      
+    $('#chatHeaderContent').innerHTML = `
+      <div class="user-avatar">${avatarHtml}</div>
+      <div>
+        <span style="display:flex;align-items:center;gap:6px;">${displayName} ${badge}</span>
+        <span style="color:#7d8e9f;font-size:13px;font-weight:normal">@${peer}</span>
+      </div>`;
+    
+    $('#msgInput').disabled = false;
+    $('#attachBtn').disabled = false;
+    $('#msgForm button[type=submit]').disabled = false;
+    $('#app').classList.add('chat-open');
+    renderContacts();
+    
+    $('#messages').innerHTML = '';
+    currentChatMessages = [];
+    const snapshot = await get(ref(db, 'messages'));
+    snapshot.forEach(child => {
+      const m = child.val();
+      m.id = child.key;
+      if ((m.from === me && m.to === peer) || (m.from === peer && m.to === me)) currentChatMessages.push(m);
+    });
+    currentChatMessages.sort((a,b) => a.ts - b.ts);
+    currentChatMessages.forEach(appendMessage);
+    $('#msgInput').focus();
+  }
+
+  function appendMessage(m) {
+    const box = $('#messages');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'msg-wrapper ' + (m.from === me ? 'out' : 'in');
+    
+    const d = document.createElement('div');
+    d.className = 'msg ' + (m.from === me ? 'out' : 'in');
+    
+    if (m.image) {
+      const img = document.createElement('img');
+      img.src = m.image;
+      img.onclick = () => window.open(m.image, '_blank');
+      d.appendChild(img);
+    } else if (m.video) {
+      const video = document.createElement('video');
+      video.src = m.video;
+      video.controls = true;
+      d.appendChild(video);
+    } else {
+      d.textContent = m.text;
+    }
+    
+    if (m.text && (m.image || m.video)) {
+        const txt = document.createElement('div');
+        txt.textContent = m.text;
+        txt.style.marginTop = '6px';
+        d.appendChild(txt);
+    }
+
+    wrapper.appendChild(d);
+
+    // Кнопка удаления (только для своих сообщений)
+    if (m.from === me) {
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+      actions.innerHTML = `<span style="cursor:pointer;">Удалить</span>`;
+      actions.onclick = async () => {
+        if(confirm('Удалить сообщение?')) {
+          await remove(ref(db, 'messages/' + m.id));
+          wrapper.remove();
+        }
+      };
+      wrapper.appendChild(actions);
+    }
+
+    box.appendChild(wrapper);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  $('#msgForm').onsubmit = (e) => {
+    e.preventDefault();
+    const text = $('#msgInput').value.trim();
+    if (!text || !peer) return;
+    push(ref(db, 'messages'), { from: me, to: peer, text, ts: Date.now() });
+    $('#msgInput').value = '';
+  };
+
+  // --- ОТПРАВКА МЕДИА ---
+  $('#attachBtn').onclick = () => $('#fileInput').click();
+  $('#fileInput').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file || !peer) return;
+    $('#attachBtn').textContent = '⏳';
+    const isVideo = file.type.startsWith('video/');
+
+    if (isVideo) {
+      const video = document.createElement('video');
+      video.src = URL.createObjectURL(file);
+      video.muted = true;
+      video.onloadedmetadata = () => {
+        const maxDuration = Math.min(video.duration, 10);
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth / 2;
+        canvas.height = video.videoHeight / 2;
+        const ctx = canvas.getContext('2d');
+        const stream = canvas.captureStream(15);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: 500000 });
+        const chunks = [];
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            push(ref(db, 'messages'), { from: me, to: peer, video: event.target.result, text: '', ts: Date.now() });
+            $('#attachBtn').textContent = '📎';
+            $('#fileInput').value = '';
+          };
+          reader.readAsDataURL(blob);
+        };
+        recorder.start();
+        video.play();
+        video.currentTime = 0;
+        const drawFrame = () => {
+          if (video.currentTime < maxDuration && !video.paused && !video.ended) {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            requestAnimationFrame(drawFrame);
+          } else { video.pause(); recorder.stop(); }
+        };
+        drawFrame();
+      };
+    } else {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          const scale = MAX_WIDTH / img.width;
+          canvas.width = MAX_WIDTH;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const base64Image = canvas.toDataURL('image/jpeg', 0.6);
+          push(ref(db, 'messages'), { from: me, to: peer, image: base64Image, text: '', ts: Date.now() });
+          $('#attachBtn').textContent = '📎';
+          $('#fileInput').value = '';
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // --- МОЙ ПРОФИЛЬ ---
+  $('#myProfileBtn').onclick = () => {
+    $('#profErr').textContent = '';
+    get(ref(db, 'users/' + me)).then(snapshot => {
+      const my = snapshot.val();
+      $('#profName').value = my.name || '';
+      $('#profSurname').value = my.surname || '';
+      $('#profUsername').value = me;
+      
+      // Чекбокс галочки теперь виден ТОЛЬКО @razrab
+      if (me === TARGET_VERIFIED) {
+        $('#verifiedCheckboxDiv').style.display = 'block';
+        $('#profVerified').checked = my.verified || false;
+      } else {
+        $('#verifiedCheckboxDiv').style.display = 'none';
+      }
+
+      if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
+      else $('#avatarPreview').innerHTML = '👤';
+      $('#profileModal').style.display = 'flex';
+    });
+  };
+
+  $('#closeProfileBtn').onclick = () => $('#profileModal').style.display = 'none';
+  $('#logoutBtnModal').onclick = () => { localStorage.removeItem('me'); location.reload(); };
+
+  $('#avatarBox').onclick = () => $('#avatarInput').click();
+  $('#avatarInput').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 150; canvas.height = 150;
+        const ctx = canvas.getContext('2d');
+        const size = Math.min(img.width, img.height);
+        const x = (img.width - size) / 2;
+        const y = (img.height - size) / 2;
+        ctx.drawImage(img, x, y, size, size, 0, 0, 150, 150);
+        const base64 = canvas.toDataURL('image/jpeg', 0.7);
+        $('#avatarPreview').innerHTML = `<img src="${base64}">`;
+        myAvatarBase64 = base64;
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  $('#saveProfileBtn').onclick = async () => {
+    const name = $('#profName').value.trim();
+    const surname = $('#profSurname').value.trim();
+    const isVerified = (me === TARGET_VERIFIED) ? $('#profVerified').checked : false;
+    const newUsername = $('#profUsername').value.trim().toLowerCase();
+
+    if (!newUsername) return $('#profErr').textContent = 'Юзернейм не может быть пустым';
+    
+    $('#saveProfileBtn').textContent = 'Сохранение...';
+    $('#profErr').textContent = '';
+
+    try {
+      if (newUsername !== me) {
+        const newRef = ref(db, 'users/' + newUsername);
+        const snap = await get(newRef);
+        if (snap.exists()) throw new Error('Этот юзернейм уже занят');
+
+        const myRef = ref(db, 'users/' + me);
+        const mySnap = await get(myRef);
+        const myData = mySnap.val();
+
+        await set(newRef, { ...myData, name, surname, verified: isVerified, avatar: myAvatarBase64 });
+
+        const msgRef = ref(db, 'messages');
+        const msgSnap = await get(msgRef);
+        if (msgSnap.exists()) {
+          const updates = {};
+          msgSnap.forEach(child => {
+            const m = child.val();
+            if (m.from === me) updates[`messages/${child.key}/from`] = newUsername;
+            if (m.to === me) updates[`messages/${child.key}/to`] = newUsername;
+          });
+          if (Object.keys(updates).length > 0) await update(ref(db), updates);
+        }
+
+        // Обновляем контакты у других людей
+        const allUsersSnap = await get(ref(db, 'users'));
+        const contactUpdates = {};
+        allUsersSnap.forEach(child => {
+          const u = child.val();
+          if (u.contacts && u.contacts.includes(me)) {
+            const newC = u.contacts.map(c => c === me ? newUsername : c);
+            contactUpdates[`users/${child.key}/contacts`] = newC;
+          }
+        });
+        if(Object.keys(contactUpdates).length > 0) await update(ref(db), contactUpdates);
+
+        await remove(myRef);
+        localStorage.setItem('me', newUsername);
+        me = newUsername;
+        location.reload(); 
+      } else {
+        await update(ref(db, 'users/' + me), { name, surname, avatar: myAvatarBase64, verified: isVerified });
+        $('#saveProfileBtn').textContent = 'Сохранить';
+        $('#profileModal').style.display = 'none';
+      }
+    } catch (err) {
+      $('#profErr').textContent = err.message;
+      $('#saveProfileBtn').textContent = 'Сохранить';
+    }
+  };
+
+  // --- ПРОСМОТР ПРОФИЛЯ ДРУГИХ ---
+  $('#chatHeader').onclick = () => {
+    if (!peer) return;
+    const data = usersMap.get(peer);
+    if (!data) return;
+    
+    const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
+    const badge = (peer === TARGET_VERIFIED && data.verified) ? verifiedSVG : '';
+    
+    $('#viewAvatarPreview').innerHTML = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
+    $('#viewName').innerHTML = `${displayName} ${badge}`;
+    $('#viewUsername').textContent = '@' + peer;
+    
+    $('#viewProfileModal').style.display = 'flex';
+  };
+
+  $('#closeViewProfileBtn').onclick = () => $('#viewProfileModal').style.display = 'none';
+
+  const savedMe = localStorage.getItem('me');
+  if (savedMe) enterApp(savedMe);
+</script>
+</body>
+  </html>
