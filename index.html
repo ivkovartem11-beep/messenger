@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мессенджер</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0e1621; color: #e8eaed; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+  .card { background: #17212b; border-radius: 14px; padding: 24px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+  .card h1 { font-size: 22px; font-weight: 500; text-align: center; }
+  .tabs { display: flex; background: #0e1621; border-radius: 10px; padding: 4px; }
+  .tab { flex: 1; padding: 8px; border: none; background: none; color: #7d8e9f; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .tab.active { background: #2b5278; color: #fff; }
+  .card input { padding: 12px 14px; border-radius: 10px; border: 1px solid #2a3b4d; background: #0e1621; color: #fff; font-size: 15px; width: 100%; }
+  .card button[type=submit] { padding: 12px; border-radius: 10px; border: none; background: #2ea6ff; color: #fff; font-size: 15px; cursor: pointer; width: 100%; font-weight: bold; }
+  #authErr { color: #ff6b6b; font-size: 13px; min-height: 18px; text-align: center; }
+  #app { display: none; grid-template-columns: 280px 1fr; height: 100vh; width: 100%; }
+  aside { background: #17212b; border-right: 1px solid #0e1621; display: flex; flex-direction: column; overflow: hidden; }
+  .me { padding: 14px 16px; font-weight: 500; border-bottom: 1px solid #0e1621; background: #1c2733; display: flex; align-items: center; justify-content: space-between; }
+  #logoutBtn { background: none; border: none; color: #7d8e9f; font-size: 18px; cursor: pointer; }
+  .section { padding: 12px 16px 6px; font-size: 12px; color: #7d8e9f; text-transform: uppercase; letter-spacing: .5px; }
+  #users { overflow-y: auto; flex: 1; }
+  .user { padding: 10px 14px; cursor: pointer; border-radius: 8px; margin: 2px 8px; display: flex; align-items: center; gap: 10px; }
+  .user:hover { background: #202b36; }
+  .user.active { background: #2b5278; }
+  .info { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  main { display: flex; flex-direction: column; background: #0e1621; overflow: hidden; }
+  #chatHeader { padding: 16px 20px; border-bottom: 1px solid #17212b; font-weight: 500; background: #17212b; }
+  #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 70%; padding: 8px 12px; border-radius: 12px; font-size: 15px; word-wrap: break-word; white-space: pre-wrap; }
+  .msg.in  { align-self: flex-start; background: #182533; }
+  .msg.out { align-self: flex-end;   background: #2b5278; }
+  form { display: flex; gap: 8px; padding: 12px 20px; background: #17212b; }
+  #msgInput { flex: 1; padding: 12px 16px; border-radius: 10px; border: none; background: #0e1621; color: #fff; font-size: 15px; outline: none; }
+  form button { padding: 0 20px; border-radius: 10px; border: none; background: #2ea6ff; color: #fff; font-size: 18px; cursor: pointer; }
+  @media (max-width: 600px) {
+    #app.chat-open aside { display: none; }
+    #app:not(.chat-open) main { display: none; }
+    #app { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="auth" class="card">
+  <h1>Мессенджер</h1>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabLogin">Вход</button>
+    <button type="button" class="tab" id="tabReg">Регистрация</button>
+  </div>
+  <form id="authForm" style="display: flex; flex-direction: column; gap: 10px;">
+    <input id="authName" placeholder="Имя" maxlength="20" autocomplete="username">
+    <input id="authPass" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button type="submit" id="authSubmit">Войти</button>
+  </form>
+  <div id="authErr"></div>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="me">
+      <span id="meName"></span>
+      <button id="logoutBtn" title="Выйти">⏻</button>
+    </div>
+    <div class="section">Контакты</div>
+    <div id="users"></div>
+  </aside>
+  <main>
+    <header id="chatHeader">Выберите собеседника</header>
+    <div id="messages"></div>
+    <form id="msgForm">
+      <input id="msgInput" placeholder="Сообщение" autocomplete="off" disabled>
+      <button type="submit" disabled>➤</button>
+    </form>
+  </main>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded, set, get, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC8JSPKoofqlqdg5ie3-7kBoD7uTpPxufI",
+    authDomain: "messenger-16f8e.firebaseapp.com",
+    databaseURL: "https://messenger-16f8e-default-rtdb.firebaseio.com",
+    projectId: "messenger-16f8e",
+    storageBucket: "messenger-16f8e.firebasestorage.app",
+    messagingSenderId: "719773454393",
+    appId: "1:719773454393:web:d3e36f5756de9bdea9fde8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const $ = s => document.querySelector(s);
+  let me = null;
+  let peer = null;
+  let authMode = 'login';
+  const usersMap = new Map();
+
+  $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
+  $('#tabReg').onclick = () => { authMode = 'register'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; $('#authErr').textContent = ''; };
+
+  $('#authForm').onsubmit = async (e) => {
+    e.preventDefault();
+    $('#authErr').textContent = '';
+    const username = $('#authName').value.trim();
+    const password = $('#authPass').value;
+    if (!username || !password) return $('#authErr').textContent = 'Заполните поля';
+    $('#authSubmit').textContent = 'Загрузка...';
+    try {
+      if (authMode === 'register') {
+        const userRef = ref(db, 'users/' + username);
+        const snapshot = await get(userRef);
+        if (snapshot.exists()) throw new Error('Это имя уже занято');
+        await set(userRef, { password: btoa(password) });
+      } else {
+        const userRef = ref(db, 'users/' + username);
+        const snapshot = await get(userRef);
+        if (!snapshot.exists()) throw new Error('Пользователь не найден');
+        if (snapshot.val().password !== btoa(password)) throw new Error('Неверный пароль');
+      }
+      localStorage.setItem('me', username);
+      enterApp(username);
+    } catch (err) {
+      $('#authErr').textContent = err.message;
+      $('#authSubmit').textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
+    }
+  };
+
+  $('#logoutBtn').onclick = () => { localStorage.removeItem('me'); location.reload(); };
+
+  function enterApp(username) {
+    me = username;
+    $('#auth').style.display = 'none';
+    $('#app').style.display = 'grid';
+    $('#meName').textContent = me;
+    
+    onValue(ref(db, 'users'), (snapshot) => {
+      usersMap.clear();
+      snapshot.forEach(child => { if (child.key !== me) usersMap.set(child.key, true); });
+      renderUsers();
+    });
+
+    onChildAdded(ref(db, 'messages'), (snapshot) => {
+      const m = snapshot.val();
+      const peerId = m.from === me ? m.to : m.from;
+      if (peerId === peer) appendMessage(m);
+    });
+  }
+
+  function renderUsers() {
+    const box = $('#users');
+    const list = [...usersMap.keys()];
+    if (!list.length) {
+      box.innerHTML = '<div style="padding:16px;color:#7d8e9f;font-size:14px">Пока никого нет.<br>Попросите друга зарегистрироваться.</div>';
+      return;
+    }
+    box.innerHTML = list.map(u => `<div class="user ${u === peer ? 'active' : ''}" data-name="${u}"><div class="info"><div class="name">${u}</div></div></div>`).join('');
+    box.querySelectorAll('.user').forEach(el => { el.onclick = () => openChat(el.dataset.name); });
+  }
+
+  async function openChat(peerName) {
+    peer = peerName;
+    $('#chatHeader').textContent = peer;
+    $('#msgInput').disabled = false;
+    $('#msgForm button').disabled = false;
+    $('#app').classList.add('chat-open');
+    renderUsers();
+    $('#messages').innerHTML = '';
+    const snapshot = await get(ref(db, 'messages'));
+    const msgs = [];
+    snapshot.forEach(child => {
+      const m = child.val();
+      if ((m.from === me && m.to === peer) || (m.from === peer && m.to === me)) msgs.push(m);
+    });
+    msgs.sort((a,b) => a.ts - b.ts);
+    msgs.forEach(appendMessage);
+    $('#msgInput').focus();
+  }
+
+  function appendMessage(m) {
+    const box = $('#messages');
+    const d = document.createElement('div');
+    d.className = 'msg ' + (m.from === me ? 'out' : 'in');
+    d.textContent = m.text;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  $('#msgForm').onsubmit = (e) => {
+    e.preventDefault();
+    const text = $('#msgInput').value.trim();
+    if (!text || !peer) return;
+    push(ref(db, 'messages'), { from: me, to: peer, text, ts: Date.now() });
+    $('#msgInput').value = '';
+  };
+
+  const savedMe = localStorage.getItem('me');
+  if (savedMe) enterApp(savedMe);
+</script>
+</body>
+  </html>
