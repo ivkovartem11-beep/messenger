@@ -34,7 +34,7 @@
   .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #182533; display: flex; align-items: center; justify-content: center; font-size: 16px; overflow: hidden; flex-shrink: 0; }
   .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
   .subname { font-size: 12px; color: #7d8e9f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   
   main { display: flex; flex-direction: column; background: #0e1621; overflow: hidden; }
@@ -53,6 +53,12 @@
   .icon-btn:hover { color: #2ea6ff; }
   form button[type=submit] { padding: 0 20px; height: 40px; border-radius: 10px; border: none; background: #2ea6ff; color: #fff; font-size: 18px; cursor: pointer; }
   
+  /* Кнопка Назад (для мобилок) */
+  #backBtn { display: none; background: none; border: none; color: #2ea6ff; font-size: 24px; cursor: pointer; margin-right: 10px; }
+  
+  /* Галочка */
+  .verified-badge { width: 14px; height: 14px; fill: #2ea6ff; flex-shrink: 0; }
+
   /* Профиль (Модальное окно) */
   #profileModal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; justify-content: center; align-items: center; }
   .profile-card { background: #17212b; padding: 24px; border-radius: 14px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
@@ -66,6 +72,7 @@
     #app.chat-open aside { display: none; }
     #app:not(.chat-open) main { display: none; }
     #app { grid-template-columns: 1fr; }
+    #backBtn { display: block; } /* Показываем кнопку назад на телефоне */
   }
 </style>
 </head>
@@ -98,7 +105,10 @@
     <div id="users"></div>
   </aside>
   <main>
-    <header id="chatHeader">Выберите собеседника</header>
+    <header id="chatHeader">
+      <button id="backBtn">←</button>
+      <div id="chatHeaderContent" style="display:flex;align-items:center;gap:10px;"></div>
+    </header>
     <div id="messages"></div>
     <form id="msgForm">
       <input type="file" id="fileInput" accept="image/*" style="display: none;">
@@ -146,9 +156,20 @@
   let me = null;
   let peer = null;
   let authMode = 'login';
-  let usersMap = new Map(); // Храним данные всех юзеров (имя, аватар)
+  let usersMap = new Map(); 
   let myAvatarBase64 = null;
   let currentChatMessages = [];
+
+  // SVG иконка галочки
+  const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
+
+  // --- Кнопка НАЗАД (сброс чата) ---
+  $('#backBtn').onclick = () => {
+    peer = null;
+    $('#app').classList.remove('chat-open');
+    $('#chatHeaderContent').innerHTML = 'Выберите собеседника';
+    renderUsers();
+  };
 
   // Авторизация
   $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
@@ -183,13 +204,11 @@
 
   $('#logoutBtn').onclick = (e) => { e.stopPropagation(); localStorage.removeItem('me'); location.reload(); };
 
-  // Главный вход
   function enterApp(username) {
     me = username;
     $('#auth').style.display = 'none';
     $('#app').style.display = 'grid';
     
-    // Слушаем всех пользователей
     onValue(ref(db, 'users'), (snapshot) => {
       usersMap.clear();
       snapshot.forEach(child => {
@@ -199,7 +218,6 @@
       renderUsers();
     });
 
-    // Слушаем новые сообщения
     onChildAdded(ref(db, 'messages'), (snapshot) => {
       const m = snapshot.val();
       const peerId = m.from === me ? m.to : m.from;
@@ -210,10 +228,14 @@
     });
   }
 
+  // Отрисовка своего профиля
   function updateMyProfileUI(myData) {
     if (!myData) return;
     const displayName = myData.name ? `${myData.name} ${myData.surname || ''}`.trim() : myData.username;
-    $('#meName').textContent = displayName;
+    
+    // Добавляем галочку, если это Piska
+    const badge = (me === 'piska') ? verifiedSVG : '';
+    $('#meName').innerHTML = `${displayName} ${badge}`;
     
     myAvatarBase64 = myData.avatar;
     if (myData.avatar) {
@@ -223,7 +245,7 @@
     }
   }
 
-  // Отрисовка списка контактов
+  // Отрисовка контактов
   function renderUsers() {
     const box = $('#users');
     const list = [...usersMap.entries()];
@@ -233,6 +255,10 @@
     }
     box.innerHTML = list.map(([u, data]) => {
       const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : u;
+      
+      // Галочка, если это Piska
+      const badge = (u === 'piska') ? verifiedSVG : '';
+      
       const avatarHtml = data.avatar 
         ? `<img src="${data.avatar}">` 
         : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
@@ -240,7 +266,7 @@
       <div class="user ${u === peer ? 'active' : ''}" data-name="${u}">
         <div class="user-avatar">${avatarHtml}</div>
         <div class="info">
-          <div class="name">${displayName}</div>
+          <div class="name">${displayName} ${badge}</div>
           <div class="subname">@${u}</div>
         </div>
       </div>`;
@@ -254,11 +280,19 @@
     const data = usersMap.get(peer);
     const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
     
+    // Галочка в шапке чата
+    const badge = (peer === 'piska') ? verifiedSVG : '';
+    
     const avatarHtml = data.avatar 
       ? `<img src="${data.avatar}">` 
       : `<div style="color:#fff">${displayName[0].toUpperCase()}</div>`;
       
-    $('#chatHeader').innerHTML = `<div class="user-avatar">${avatarHtml}</div><div>${displayName} <span style="color:#7d8e9f;font-size:12px;font-weight:normal">@${peer}</span></div>`;
+    $('#chatHeaderContent').innerHTML = `
+      <div class="user-avatar">${avatarHtml}</div>
+      <div>
+        <span style="display:flex;align-items:center;gap:4px;">${displayName} ${badge}</span>
+        <span style="color:#7d8e9f;font-size:12px;font-weight:normal">@${peer}</span>
+      </div>`;
     
     $('#msgInput').disabled = false;
     $('#attachBtn').disabled = false;
@@ -300,7 +334,6 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  // Отправка текста
   $('#msgForm').onsubmit = (e) => {
     e.preventDefault();
     const text = $('#msgInput').value.trim();
@@ -309,7 +342,7 @@
     $('#msgInput').value = '';
   };
 
-  // Отправка фото в чат
+  // Отправка фото
   $('#attachBtn').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -337,28 +370,21 @@
     reader.readAsDataURL(file);
   };
 
-  // --- ПРОФИЛЬ ---
+  // Профиль
   $('#myProfileBtn').onclick = () => {
-    const data = usersMap.has(me) ? usersMap.get(me) : {}; // Данные моего профиля
-    // Получаем свои данные из БД
     get(ref(db, 'users/' + me)).then(snapshot => {
       const my = snapshot.val();
       $('#profName').value = my.name || '';
       $('#profSurname').value = my.surname || '';
       $('#profUsername').value = '@' + me;
-      
-      if (my.avatar) {
-        $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
-      } else {
-        $('#avatarPreview').innerHTML = '👤';
-      }
+      if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
+      else $('#avatarPreview').innerHTML = '👤';
       $('#profileModal').style.display = 'flex';
     });
   };
 
   $('#closeProfileBtn').onclick = () => $('#profileModal').style.display = 'none';
 
-  // Загрузка аватарки
   $('#avatarBox').onclick = () => $('#avatarInput').click();
   $('#avatarInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -368,18 +394,14 @@
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = 150; // Маленький размер для аватарки
+        canvas.width = 150;
         canvas.height = 150;
         const ctx = canvas.getContext('2d');
-        
-        // Обрезаем в квадрат
         const size = Math.min(img.width, img.height);
         const x = (img.width - size) / 2;
         const y = (img.height - size) / 2;
-        
         ctx.drawImage(img, x, y, size, size, 0, 0, 150, 150);
         const base64 = canvas.toDataURL('image/jpeg', 0.7);
-        
         $('#avatarPreview').innerHTML = `<img src="${base64}">`;
         myAvatarBase64 = base64;
       };
@@ -388,11 +410,9 @@
     reader.readAsDataURL(file);
   };
 
-  // Сохранение профиля
   $('#saveProfileBtn').onclick = async () => {
     const name = $('#profName').value.trim();
     const surname = $('#profSurname').value.trim();
-    
     $('#saveProfileBtn').textContent = 'Сохранение...';
     await update(ref(db, 'users/' + me), { name, surname, avatar: myAvatarBase64 });
     $('#saveProfileBtn').textContent = 'Сохранить';
@@ -403,4 +423,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-     </html>
+ </html>
