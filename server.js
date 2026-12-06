@@ -1,0 +1,12 @@
+{
+  "name": "messenger",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.0.0"
+  }
+}
