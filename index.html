@@ -71,12 +71,19 @@
   .unread-badge { background: var(--accent-hover); color: white; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; display: flex; align-items: center; justify-content: center; min-width: 22px; }
   
   main { display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; width: 100%; }
-  #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; align-items: center; gap: 12px; cursor: pointer; flex-shrink: 0; }
+  #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
   #chatHeader .user-avatar { width: 38px; height: 38px; font-size: 16px; }
   
+  .header-info { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; overflow: hidden; }
+  .header-info:hover { opacity: 0.8; }
+
   .call-btns { display: flex; gap: 10px; margin-left: auto; }
   .call-btn { background: rgba(67, 160, 71, 0.2); border: none; color: var(--accent-hover); width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .call-btn:hover { background: var(--accent-hover); color: white; }
+
+  /* Кнопка профиля в шапке */
+  .profile-btn-header { background: rgba(67, 160, 71, 0.2); border: none; color: var(--accent-hover); padding: 8px 12px; border-radius: 20px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  .profile-btn-header:hover { background: var(--accent-hover); color: white; }
 
   #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
   .msg-wrapper { display: flex; flex-direction: column; max-width: 80%; animation: popIn 0.2s ease-out forwards; }
@@ -95,6 +102,11 @@
   .circle-video video { width: 100%; height: 100%; object-fit: cover; margin: 0; }
   .voice-msg { display: flex; align-items: center; gap: 12px; padding: 4px 0; width: 220px; }
   .voice-msg audio { width: 100%; height: 36px; }
+
+  /* Сообщение с подарком */
+  .gift-message { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); margin-top: 5px; }
+  .gift-message img { width: 80px; height: 80px; object-fit: contain; }
+  .gift-message .gift-text { font-size: 12px; color: var(--gold); margin-top: 6px; font-weight: bold; text-align: center; }
 
   .msg-actions { font-size: 12px; color: var(--text-muted); margin-top: 4px; cursor: pointer; display: flex; gap: 10px; }
   .msg-actions span:hover { color: #ef5350; }
@@ -217,8 +229,12 @@
   <main>
     <header id="chatHeader">
       <button id="backBtn">←</button>
-      <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px; flex:1;"></div>
+      <div class="header-info" id="chatHeaderClickable">
+        <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px;"></div>
+      </div>
       
+      <button id="viewPeerProfileBtn" class="profile-btn-header" style="display:none; margin-right:10px;">Профиль</button>
+
       <div class="call-btns" id="callBtns" style="display:none;">
         <button class="call-btn" id="audioCallBtn" title="Аудиозвонок">📞</button>
         <button class="call-btn" id="videoCallBtn" title="Видеозвонок">📹</button>
@@ -339,7 +355,6 @@
       <div id="viewName" style="font-size: 22px; font-weight: bold; margin-bottom: 6px;"></div>
       <div id="viewUsername" style="color: var(--text-muted); font-size: 16px; margin-bottom: 20px;"></div>
       
-      <!-- Блок с подарками собеседника -->
       <div id="viewGiftsContainer" class="gifts-container"></div>
 
       <button id="closeViewProfileBtn" style="background:var(--bg-header); margin-top:20px;">Закрыть</button>
@@ -537,7 +552,7 @@
             const u = usersMap.get(m.from);
             if (u && u.name) senderName = u.name;
           }
-          const textPreview = m.text || (m.image ? '[Фото]' : (m.video ? '[Видео]' : '[Медиа]'));
+          const textPreview = m.isGift ? '[Подарок]' : (m.text || (m.image ? '[Фото]' : (m.video ? '[Видео]' : '[Медиа]')));
           showNotification(senderName, textPreview);
         }
       }
@@ -700,6 +715,7 @@
       avatarHtml = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#fff">${displayName[0].toUpperCase()}</div>`;
       subtext = `@${id}`;
       $('#callBtns').style.display = 'flex';
+      $('#viewPeerProfileBtn').style.display = 'flex';
     } else {
       const g = groupsMap.get(id);
       displayName = g.title;
@@ -708,6 +724,7 @@
       const subsCount = g.subscribers ? g.subscribers.length : 0;
       subtext = g.type === 'channel' ? `Канал • ${subsCount} подписчиков • @${g.username}` : `Группа • ${subsCount} участников • @${g.username}`;
       $('#callBtns').style.display = 'none';
+      $('#viewPeerProfileBtn').style.display = 'flex'; // Будет показывать инфу о канале
     }
       
     $('#chatHeaderContent').innerHTML = `
@@ -764,7 +781,19 @@
       d.appendChild(author);
     }
     
-    if (m.image) {
+    if (m.isGift) {
+      // Плашка с подарком
+      const giftDiv = document.createElement('div');
+      giftDiv.className = 'gift-message';
+      const giftInfo = gifts[m.giftId];
+      if (giftInfo) {
+        giftDiv.innerHTML = `
+          <img src="${giftInfo.img}">
+          <div class="gift-text">Подарок от @${m.from}</div>
+        `;
+        d.appendChild(giftDiv);
+      }
+    } else if (m.image) {
       const img = document.createElement('img'); img.src = m.image; img.onclick = () => window.open(m.image, '_blank'); d.appendChild(img);
     } else if (m.video) {
       if (m.isCircle) {
@@ -781,7 +810,7 @@
       d.textContent = m.text;
     }
     
-    if (m.text && (m.image || m.video || m.audio)) {
+    if (m.text && (m.image || m.video || m.audio || m.isGift)) {
         const txt = document.createElement('div'); txt.textContent = m.text; txt.style.marginTop = '6px'; d.appendChild(txt);
     }
     wrapper.appendChild(d);
@@ -1141,6 +1170,7 @@
     $('#app').classList.remove('chat-open');
     $('#chatHeaderContent').innerHTML = 'Выберите собеседника';
     $('#callBtns').style.display = 'none';
+    $('#viewPeerProfileBtn').style.display = 'none';
     renderChats();
   };
 
@@ -1236,6 +1266,11 @@
     await update(myRef, { gifts: myGifts });
     await update(targetRef, { gifts: targetGifts });
 
+    // Отправляем сообщение о подарке в чат
+    push(ref(db, 'messages'), {
+      from: me, to: target, isGift: true, giftId: giftToTransfer, text: '', ts: Date.now()
+    });
+
     $('#transferModal').style.display = 'none';
     alert(`Подарок успешно передан @${target}!`);
     
@@ -1245,7 +1280,7 @@
   };
 
   // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ И КАНАЛА ---
-  $('#chatHeader').onclick = () => {
+  $('#viewPeerProfileBtn').onclick = () => {
     if (!peer) return;
 
     if (peerType === 'user') {
@@ -1331,4 +1366,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-          </html>
+  </html>
