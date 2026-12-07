@@ -13,131 +13,85 @@
     --text-main: #ffffff;
     --text-muted: #7d8e9f;
     --accent: #2ea6ff;
-    --accent-hover: #52b9ff;
     --msg-out: #1c4a78;
     --msg-in: #182533;
-    --danger: #e53935;
     --gold: #ffd700;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg-main); color: var(--text-main); height: 100vh; height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
   
-  .auth-card { background: var(--bg-panel); border-radius: 16px; padding: 30px 24px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); position: relative; }
+  .auth-card { background: var(--bg-panel); border-radius: 16px; padding: 30px 24px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
   .auth-card h1 { font-size: 28px; font-weight: bold; text-align: center; letter-spacing: 3px; color: var(--accent); }
   .tabs { display: flex; background: var(--bg-main); border-radius: 12px; padding: 4px; }
   .tab { flex: 1; padding: 12px 8px; border: none; background: none; color: var(--text-muted); border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; }
   .tab.active { background: var(--accent); color: #fff; }
   .auth-card input { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--bg-header); background: var(--bg-main); color: #fff; font-size: 16px; width: 100%; outline: none; }
-  .auth-card input:focus { border-color: var(--accent); }
   .auth-card button[type=submit] { padding: 14px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font-size: 16px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 4px; }
   #authErr { color: #ef5350; font-size: 14px; min-height: 20px; text-align: center; }
   
-  #app { display: none; grid-template-columns: 320px 1fr; height: 100vh; height: 100dvh; width: 100%; position: relative; }
+  #app { display: none; grid-template-columns: 320px 1fr; height: 100vh; height: 100dvh; width: 100%; }
   aside { background: var(--bg-panel); border-right: 1px solid var(--bg-main); display: flex; flex-direction: column; overflow: hidden; width: 100%; }
   
-  .me { padding: 14px 16px; font-weight: 500; border-bottom: 1px solid var(--bg-main); background: var(--bg-header); display: flex; align-items: center; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
-  .me:hover { background: #202b36; }
+  .me { padding: 14px 16px; border-bottom: 1px solid var(--bg-main); background: var(--bg-header); display: flex; align-items: center; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
   .my-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 16px; overflow: hidden; margin-right: 12px; flex-shrink: 0; }
   .my-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .me-info { display: flex; align-items: center; flex: 1; min-width: 0; }
-  .me-name { font-size: 16px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  
-  .logo-area { display: flex; align-items: center; gap: 10px; flex: 1; justify-content: flex-end; }
-  .logo-text { font-size: 20px; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
+  .me-info { display: flex; align-items: center; flex: 1; }
+  .me-name { font-size: 16px; display: flex; align-items: center; gap: 4px; }
   
   .coins-badge { display: flex; align-items: center; gap: 4px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .coins-badge:hover { background: rgba(255, 215, 0, 0.2); }
 
   .search-bar { padding: 12px 16px; background: var(--bg-panel); border-bottom: 1px solid var(--bg-main); display: flex; gap: 8px; flex-shrink: 0; }
   .search-bar input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--bg-header); background: var(--bg-main); color: #fff; font-size: 15px; outline: none; }
-  .search-bar button { padding: 0 12px; border-radius: 10px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; font-size: 16px; }
+  .search-bar button { padding: 0 12px; border-radius: 10px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; }
 
-  .section { padding: 14px 16px 8px; font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-  .section span { cursor: pointer; color: var(--accent); font-size: 20px; line-height: 1; }
+  .section { padding: 14px 16px 8px; font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; }
+  #users { overflow-y: auto; flex: 1; }
   
-  #users { overflow-y: auto; flex: 1; padding-bottom: 20px; }
-  .user { padding: 12px 16px; cursor: pointer; border-radius: 10px; margin: 2px 8px; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
-  .user:hover { background: var(--bg-header); }
-  .user.active { background: var(--accent); }
+  .user { padding: 12px 16px; cursor: pointer; border-radius: 10px; margin: 2px 8px; display: flex; align-items: center; gap: 12px; }
+  .user:hover, .user.active { background: var(--bg-header); }
   .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-header); display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; flex-shrink: 0; }
   .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .name-row { display: flex; align-items: center; justify-content: space-between; }
-  .name { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-  .subname { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
-  .unread-badge { background: var(--accent); color: white; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; display: flex; align-items: center; justify-content: center; min-width: 22px; }
+  .name { font-size: 16px; font-weight: 500; }
+  .subname { font-size: 13px; color: var(--text-muted); }
   
   main { display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; width: 100%; }
-  #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; gap: 10px; }
+  #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); background: var(--bg-panel); display: flex; align-items: center; gap: 12px; flex-shrink: 0; cursor: pointer; }
+  #chatHeaderContent { display: flex; align-items: center; gap: 12px; flex: 1; }
   
-  .chat-header-top { display: flex; align-items: center; gap: 12px; width: 100%; }
-  .header-info { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; }
-  .chat-header-top .user-avatar { width: 40px; height: 40px; font-size: 16px; }
-
-  #viewPeerProfileBtn { background: rgba(46, 166, 255, 0.15); border: 1px solid var(--accent); color: var(--accent); width: 100%; padding: 10px; border-radius: 10px; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; gap: 8px; }
-  #viewPeerProfileBtn:hover { background: var(--accent); color: white; }
-
   #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
-  .msg-wrapper { display: flex; flex-direction: column; max-width: 80%; animation: popIn 0.2s ease-out forwards; }
-  .msg-wrapper.in { align-self: flex-start; align-items: flex-start; }
-  .msg-wrapper.out { align-self: flex-end; align-items: flex-end; }
-  @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-  .msg { padding: 10px 14px; border-radius: 14px; font-size: 16px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; position: relative; }
-  .msg.in  { background: var(--msg-in); border-bottom-left-radius: 4px; }
-  .msg.out { background: var(--msg-out); color: #fff; border-bottom-right-radius: 4px; }
-  .msg img, .msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
-  
-  .msg-author { font-size: 13px; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
-  .gift-message { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); margin-top: 5px; }
+  .msg { padding: 10px 14px; border-radius: 14px; max-width: 80%; font-size: 16px; word-wrap: break-word; }
+  .msg.in  { align-self: flex-start; background: var(--msg-in); }
+  .msg.out { align-self: flex-end; background: var(--msg-out); }
+  .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
+  .gift-message { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); margin-top: 5px; }
   .gift-message img { width: 80px; height: 80px; object-fit: contain; }
-  .gift-message .gift-text { font-size: 12px; color: var(--gold); margin-top: 6px; font-weight: bold; text-align: center; }
+  .gift-message .gift-text { font-size: 12px; color: var(--gold); margin-top: 6px; font-weight: bold; }
 
-  .msg-actions { font-size: 12px; color: var(--text-muted); margin-top: 4px; cursor: pointer; display: flex; gap: 10px; }
-  .msg-actions span:hover { color: #ef5350; }
-
-  .t-badge { width: 18px; height: 18px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; flex-shrink: 0; border: 1px solid #333; }
-  .verified-badge { width: 16px; height: 16px; fill: var(--accent); flex-shrink: 0; }
-
-  form { display: flex; gap: 8px; padding: 12px 16px; background: var(--bg-panel); align-items: center; flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); position: relative; }
-  #msgInput { flex: 1; padding: 14px 16px; border-radius: 12px; border: none; background: var(--bg-main); color: #fff; font-size: 16px; outline: none; min-width: 0; }
-  .icon-btn { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; padding: 0 6px; display: flex; align-items: center; justify-content: center; }
-  .icon-btn:hover { color: var(--accent); }
+  form { display: flex; gap: 8px; padding: 12px 16px; background: var(--bg-panel); align-items: center; flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #msgInput { flex: 1; padding: 14px 16px; border-radius: 12px; border: none; background: var(--bg-main); color: #fff; font-size: 16px; outline: none; }
+  .icon-btn { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
   form button[type=submit] { padding: 0 20px; height: 46px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font-size: 20px; cursor: pointer; }
   
-  #backBtn { background: none; border: none; color: var(--accent); font-size: 28px; cursor: pointer; margin-right: 8px; display: none; padding: 0 10px; }
+  #backBtn { background: none; border: none; color: var(--accent); font-size: 28px; cursor: pointer; display: none; }
 
   .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
-  .modal-card { background: var(--bg-panel); padding: 28px 20px; border-radius: 16px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; position: relative; max-height: 90vh; overflow-y: auto; }
+  .modal-card { background: var(--bg-panel); padding: 28px 20px; border-radius: 16px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow-y: auto; }
   
-  .profile-avatar-box { width: 90px; height: 90px; border-radius: 50%; background: var(--bg-main); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0; }
+  .profile-avatar-box { width: 90px; height: 90px; border-radius: 50%; background: var(--bg-main); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .profile-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-avatar-box::after { content: '✎'; position: absolute; bottom: 0; right: 0; background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
   
-  .modal-card input, .modal-card select { padding: 14px; border-radius: 10px; border: 1px solid var(--bg-header); background: var(--bg-main); color: #fff; font-size: 16px; width: 100%; outline: none; }
-  .modal-card button { padding: 14px; border-radius: 10px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 16px; }
-  #logoutBtnModal { background: #c62828; color: white; }
-
-  .gift-item { background: var(--bg-main); border: 1px solid var(--bg-header); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-  .gift-item img { width: 80px; height: 80px; object-fit: contain; }
-  .gift-item .price { color: var(--gold); font-weight: bold; font-size: 18px; }
-  .gift-item button { width: 100%; background: var(--accent); }
+  .modal-card input { padding: 14px; border-radius: 10px; border: 1px solid var(--bg-header); background: var(--bg-main); color: #fff; font-size: 16px; }
+  .modal-card button { padding: 14px; border-radius: 10px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; font-size: 16px; }
   
   .gifts-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
-  .gift-card { background: var(--bg-main); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; width: 80px; position: relative; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
-  .gift-card:hover { border-color: var(--accent); }
+  .gift-card { background: var(--bg-main); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; width: 80px; }
   .gift-card img { width: 50px; height: 50px; object-fit: contain; }
-  .gift-card .gift-from { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-  .gift-card .gift-transfer { font-size: 10px; color: var(--accent); cursor: pointer; margin-top: 4px; text-decoration: underline; }
+  .gift-card .gift-from { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; }
 
-  .coin-item { background: var(--bg-main); border: 1px solid var(--bg-header); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
-  .coin-info { display: flex; flex-direction: column; gap: 4px; }
-  .coin-amount { font-size: 18px; font-weight: bold; color: var(--gold); }
-  .coin-price { font-size: 14px; color: var(--text-muted); }
-  .coin-item button { background: var(--accent); margin: 0; width: auto; padding: 8px 16px; }
-
-  #sendGiftBtn { background: var(--gold); color: #000; margin-top: 20px; font-weight: bold; }
+  .t-badge { width: 18px; height: 18px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+  .verified-badge { width: 16px; height: 16px; fill: var(--accent); }
 
   @media (max-width: 700px) {
     #app.chat-open aside { display: none; }
@@ -156,8 +110,8 @@
     <button type="button" class="tab" id="tabReg">Регистрация</button>
   </div>
   <form id="authForm" style="display: flex; flex-direction: column; gap: 12px;">
-    <input id="authName" placeholder="Логин (Username)" maxlength="20" autocomplete="username">
-    <input id="authPass" type="password" placeholder="Пароль" autocomplete="current-password">
+    <input id="authName" placeholder="Логин" autocomplete="username">
+    <input id="authPass" type="password" placeholder="Пароль">
     <button type="submit" id="authSubmit">Войти</button>
   </form>
   <div id="authErr"></div>
@@ -170,41 +124,26 @@
         <div class="my-avatar" id="myAvatarMini"></div>
         <div class="me-name" id="meName"></div>
       </div>
-      <div class="logo-area">
-        <div class="coins-badge" id="openMarketBtn">💰 <span id="myCoins">0</span></div>
-        <div class="logo-text">AURZW</div>
-      </div>
+      <div class="coins-badge" id="openMarketBtn">💰 <span id="myCoins">0</span></div>
     </div>
-    
     <div class="search-bar">
       <input type="text" id="searchInput" placeholder="Поиск (@ник)">
       <button id="searchBtn">🔍</button>
     </div>
-
-    <div class="section">
-      Чаты
-      <span id="newGroupBtn" title="Создать группу/канал">+</span>
-    </div>
+    <div class="section">Чаты</div>
     <div id="users"></div>
   </aside>
   
   <main>
     <header id="chatHeader">
-      <div class="chat-header-top">
-        <button id="backBtn">←</button>
-        <div class="header-info">
-          <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px;"></div>
-        </div>
-      </div>
-      <button id="viewPeerProfileBtn">👤 Открыть профиль</button>
+      <button id="backBtn">←</button>
+      <div id="chatHeaderContent"></div>
     </header>
     <div id="messages"></div>
     <form id="msgForm">
-      <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;">
-      <button type="button" class="icon-btn" id="attachBtn" title="Прикрепить" disabled>📎</button>
-      <button type="button" class="icon-btn" id="circleBtn" title="Кружок" disabled>🔴</button>
-      <button type="button" class="icon-btn" id="voiceBtn" title="Голосовое" disabled>🎤</button>
-      <input id="msgInput" placeholder="Сообщение" autocomplete="off" disabled>
+      <input type="file" id="fileInput" accept="image/*" style="display: none;">
+      <button type="button" class="icon-btn" id="attachBtn" disabled>📎</button>
+      <input id="msgInput" placeholder="Сообщение" disabled>
       <button type="submit" id="sendBtn" disabled>➤</button>
     </form>
   </main>
@@ -212,94 +151,40 @@
   <!-- МОЙ ПРОФИЛЬ -->
   <div id="profileModal" class="modal">
     <div class="modal-card">
-      <h2 style="text-align:center; font-size:20px;">Мой профиль</h2>
+      <h2 style="text-align:center;">Мой профиль</h2>
       <div class="profile-avatar-box" id="avatarBox">
-        <input type="file" id="avatarInput" accept="image/*" style="display: none;">
-        <div id="avatarPreview" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:36px;color:#7d8e9f;">👤</div>
+        <div id="avatarPreview" style="font-size:36px;">👤</div>
       </div>
+      <input type="file" id="avatarInput" accept="image/*" style="display: none;">
       
-      <label style="font-size:13px; color:var(--text-muted); margin-bottom:-8px;">Username (@ник)</label>
-      <input type="text" id="profUsername" placeholder="Новый юзернейм" maxlength="20">
-      <input type="text" id="profName" placeholder="Имя" maxlength="30">
-      <input type="text" id="profSurname" placeholder="Фамилия" maxlength="30">
+      <input type="text" id="profName" placeholder="Имя">
+      <input type="text" id="profSurname" placeholder="Фамилия">
       
-      <label style="font-size:13px; color:var(--text-muted); margin-bottom:-8px;">Сменить пароль</label>
-      <input type="password" id="profNewPass" placeholder="Новый пароль">
-
-      <div id="profErr" style="color:#ef5350; font-size:14px; text-align:center; min-height:18px;"></div>
-
-      <div style="display:flex; gap:10px; margin-top:10px;">
-        <button id="openMarketBtn2" style="flex:1; background:var(--accent); padding:12px; font-size:14px;">Market NFT</button>
-        <button id="openCoinShopBtn" style="flex:1; background:var(--gold); color:#000; padding:12px; font-size:14px;">Купить монеты</button>
+      <div style="display:flex; gap:10px;">
+        <button id="openMarketBtn2" style="flex:1;">Market NFT</button>
       </div>
 
-      <div style="font-size:14px; font-weight:bold; margin-top:10px;">Мои подарки:</div>
+      <div style="font-weight:bold;">Мои подарки:</div>
       <div id="myGiftsContainer" class="gifts-container"></div>
 
       <button id="saveProfileBtn">Сохранить</button>
       <button id="closeProfileBtn" style="background:var(--bg-header);">Закрыть</button>
-      <button id="logoutBtnModal">Выйти из аккаунта</button>
+      <button id="logoutBtnModal" style="background:#c62828;">Выйти</button>
     </div>
   </div>
 
   <!-- МАРКЕТПЛЕЙС -->
   <div id="marketModal" class="modal">
     <div class="modal-card">
-      <h2 style="text-align:center; font-size:20px;">Market NFT</h2>
-      <p style="text-align:center; font-size:14px; color:var(--text-muted); margin-bottom:10px;">Покупайте подарки и дарите их друзьям!</p>
-      
-      <div class="gift-item">
-        <img id="skullImg" src="" alt="Skull">
-        <div style="font-weight:bold;">Череп</div>
-        <div class="price">10 💰</div>
-        <button id="buySkullBtn">Купить</button>
+      <h2 style="text-align:center;">Market NFT</h2>
+      <div style="background:var(--bg-main); padding:16px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384055.png" style="width:80px;">
+        <div style="font-weight:bold;">Подарок</div>
+        <div style="color:var(--gold);">10 💰</div>
+        <button id="buyGiftBtn" style="width:100%;">Купить</button>
       </div>
-
-      <div class="gift-item">
-        <img id="catImg" src="" alt="Cat">
-        <div style="font-weight:bold;">Котик</div>
-        <div class="price">15 💰</div>
-        <button id="buyCatBtn">Купить</button>
-      </div>
-
-      <div id="marketErr" style="color:#ef5350; font-size:14px; text-align:center; min-height:18px;"></div>
+      <div id="marketErr" style="color:#ef5350; text-align:center;"></div>
       <button id="closeMarketBtn" style="background:var(--bg-header);">Закрыть</button>
-    </div>
-  </div>
-
-  <!-- МАГАЗИН МОНЕТ -->
-  <div id="coinShopModal" class="modal">
-    <div class="modal-card">
-      <h2 style="text-align:center; font-size:20px;">Магазин монет</h2>
-      <p style="text-align:center; font-size:14px; color:var(--text-muted); margin-bottom:10px;">Оплата по СБП на номер: <br><b>2204 3211 9383 8711</b></p>
-      
-      <div class="coin-item">
-        <div class="coin-info"><div class="coin-amount">10 монет</div><div class="coin-price">5 рублей</div></div>
-        <button class="buyCoinBtn" data-amount="10">Купить</button>
-      </div>
-      <div class="coin-item">
-        <div class="coin-info"><div class="coin-amount">15 монет</div><div class="coin-price">10 рублей</div></div>
-        <button class="buyCoinBtn" data-amount="15">Купить</button>
-      </div>
-      <div class="coin-item">
-        <div class="coin-info"><div class="coin-amount">50 монет</div><div class="coin-price">30 рублей</div></div>
-        <button class="buyCoinBtn" data-amount="50">Купить</button>
-      </div>
-
-      <div id="coinShopErr" style="color:#ef5350; font-size:14px; text-align:center; min-height:18px;"></div>
-      <button id="closeCoinShopBtn" style="background:var(--bg-header);">Закрыть</button>
-    </div>
-  </div>
-
-  <!-- ПЕРЕДАЧА ПОДАРКА -->
-  <div id="transferModal" class="modal">
-    <div class="modal-card">
-      <h2 style="text-align:center; font-size:20px;">Передать подарок</h2>
-      <p style="text-align:center; font-size:14px; color:var(--text-muted);">Введите юзернейм (@ник) получателя.</p>
-      <input type="text" id="transferInput" placeholder="Юзернейм друга">
-      <div id="transferErr" style="color:#ef5350; font-size:14px; text-align:center; min-height:18px;"></div>
-      <button id="doTransferBtn">Передать</button>
-      <button id="closeTransferBtn" style="background:var(--bg-header);">Отмена</button>
     </div>
   </div>
 
@@ -307,7 +192,7 @@
   <div id="viewProfileModal" class="modal">
     <div class="modal-card" style="text-align:center;">
       <div class="profile-avatar-box" id="viewAvatarBox">
-        <div id="viewAvatarPreview" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:36px;color:#7d8e9f;">👤</div>
+        <div id="viewAvatarPreview" style="font-size:36px;">👤</div>
       </div>
       <div id="viewName" style="font-size: 22px; font-weight: bold; margin-bottom: 6px;"></div>
       <div id="viewUsername" style="color: var(--text-muted); font-size: 16px; margin-bottom: 20px;"></div>
@@ -315,47 +200,7 @@
       <div id="viewGiftsContainer" class="gifts-container"></div>
 
       <button id="sendGiftBtn">Подарить подарок</button>
-      <button id="closeViewProfileBtn" style="background:var(--bg-header); margin-top:20px;">Закрыть</button>
-    </div>
-  </div>
-
-  <!-- СОЗДАНИЕ КАНАЛА -->
-  <div id="createChatModal" class="modal">
-    <div class="modal-card">
-      <h2 style="text-align:center; font-size:20px;">Новый чат</h2>
-      <input type="text" id="chatTitle" placeholder="Название группы/канала" maxlength="30">
-      <input type="text" id="chatUsername" placeholder="Ссылка (напр. aurzw_news)" maxlength="20">
-      <select id="chatType">
-        <option value="group">Группа (все могут писать)</option>
-        <option value="channel">Канал (пишет только создатель)</option>
-      </select>
-      <div id="chatErr" style="color:#ef5350; font-size:14px; text-align:center; min-height:18px;"></div>
-      <button id="createChatBtn">Создать</button>
-      <button id="closeCreateChatBtn" style="background:var(--bg-header);">Отмена</button>
-    </div>
-  </div>
-
-  <!-- ЗАПИСЬ -->
-  <div id="mediaRecorderModal" class="modal">
-    <div class="modal-card" style="align-items:center;">
-      <h2 style="text-align:center; font-size:20px;" id="recTitle">Запись...</h2>
-      <video id="mediaPreview" autoplay playsinline muted style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover; background: #333; display:none;"></video>
-      <div style="margin-top: 20px; display: flex; gap: 20px;">
-        <button class="rec-btn" id="cancelRecBtn" style="background: #4b5563; color: white; width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer;">✕</button>
-        <button class="rec-btn" id="stopRecBtn" style="background: #e53935; color: white; width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer;">➤</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ИНФО О КАНАЛЕ -->
-  <div id="viewChannelModal" class="modal">
-    <div class="modal-card" style="text-align:center;">
-      <div style="font-size: 22px; font-weight: bold; margin-bottom: 6px;" id="vcName"></div>
-      <div style="color: var(--text-muted); font-size: 16px; margin-bottom: 10px;" id="vcUsername"></div>
-      <div style="color: var(--accent); font-size: 14px; margin-bottom: 20px;" id="vcStats"></div>
-      
-      <button id="closeViewChannelBtn" style="background:var(--bg-header); margin-top:0;">Закрыть</button>
-      <button id="deleteChannelBtn" style="background: var(--danger); display:none;">Удалить канал</button>
+      <button id="closeViewProfileBtn" style="background:var(--bg-header); margin-top:10px;">Закрыть</button>
     </div>
   </div>
 
@@ -381,864 +226,299 @@
   const $ = s => document.querySelector(s);
   let me = null;
   let peer = null;
-  let peerType = 'user';
-  let authMode = 'login';
-  let myContacts = [];
-  let myChats = [];
   let usersMap = new Map();
-  let groupsMap = new Map();
+  let myContacts = [];
   let myAvatarBase64 = null;
-  let currentChatMessages = [];
-  let unreadCounts = {}; 
-  let giftToTransfer = null;
   let profileToGift = null;
 
-  const TARGET_MIKS = 'miks';
-  const TARGET_RAZRAB = 'razrab';
-  const TARGET_TESTER = 'tester';
-  
-  const miksBadge = `<div class="t-badge" title="Miks">T</div>`;
-  const testerBadge = `<div class="t-badge" title="Tester">T</div>`;
+  const miksBadge = `<div class="t-badge">T</div>`;
+  const testerBadge = `<div class="t-badge">T</div>`;
   const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
+  
+  const giftImg = "https://cdn-icons-png.flaticon.com/512/1384/1384055.png";
 
-  const skullImgBase64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMzUiIGN5PSI0NSIgcj0iMTAiIGZpbGw9ImJsYWNrIi8+PGNpcmNsZSBjeD0iNjUiIGN5PSI0NSIgcj0iMTAiIGZpbGw9ImJsYWNrIi8+PHBvbHlsaW5lIHBvaW50cz0iNDUsNjUgNTUsNjUgNTAsNzUiIGZpbGw9ImJsYWNrIi8+PHBhdGggZD0iTTMwIDc1IEw3MCA3NSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSI2Ii8+PC9zdmc+";
-  const catImgBase64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMjAgODAgTDMwIDIwIEw1MCA0MCBMNzAgMjAgTDgwIDgwIFoiIGZpbGw9Im9yYW5nZSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNTAiIHI9IjUiIGZpbGw9ImJsYWNrIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSI1MCIgcj0iNSIgZmlsbD0iYmxhY2siLz48L3N2Zz4=";
-
-  const gifts = {
-    'skull': { name: 'Череп', price: 10, img: skullImgBase64 },
-    'cat': { name: 'Котик', price: 15, img: catImgBase64 }
-  };
-
-  $('#skullImg').src = skullImgBase64;
-  $('#catImg').src = catImgBase64;
-
-  // --- АВТОМАТИЧЕСКИЙ ВХОД ---
-  const savedMe = localStorage.getItem('aurzw_me');
-  if (savedMe) {
-    // Показываем загрузку, пытаемся зайти
-    $('#auth').style.display = 'none';
-    document.body.innerHTML += '<div id="loading" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0e1621;color:#fff;display:flex;justify-content:center;align-items:center;font-size:20px;z-index:9999;">Загрузка AURZW...</div>';
-    
-    get(ref(db, 'users/' + savedMe)).then(snap => {
-      if (snap.exists()) {
-        me = savedMe;
-        enterApp(savedMe);
-      } else {
-        localStorage.removeItem('aurzw_me');
-        location.reload();
-      }
-    }).catch(() => {
-      localStorage.removeItem('aurzw_me');
-      location.reload();
-    });
-  }
-
-  $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
-  $('#tabReg').onclick = () => { authMode = 'register'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; $('#authErr').textContent = ''; };
+  // Вход
+  $('#tabLogin').onclick = () => { $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; };
+  $('#tabReg').onclick = () => { $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; };
 
   $('#authForm').onsubmit = async (e) => {
     e.preventDefault();
-    $('#authErr').textContent = '';
     const username = $('#authName').value.trim().toLowerCase();
     const password = $('#authPass').value;
     if (!username || !password) return $('#authErr').textContent = 'Заполните поля';
     $('#authSubmit').textContent = 'Загрузка...';
     try {
-      if (authMode === 'register') {
-        const userRef = ref(db, 'users/' + username);
-        const snapshot = await get(userRef);
-        if (snapshot.exists()) throw new Error('Это имя уже занято');
-        
-        let initialCoins = 0;
-        if (username === TARGET_RAZRAB) initialCoins = 100000;
-
-        await set(userRef, { password: btoa(password), name: username, surname: '', avatar: '', contacts: [], chats: [], coins: initialCoins, gifts: {} });
+      const isReg = $('#tabReg').classList.contains('active');
+      if (isReg) {
+        const snap = await get(ref(db, 'users/' + username));
+        if (snap.exists()) throw new Error('Имя занято');
+        await set(ref(db, 'users/' + username), { password: btoa(password), name: username, surname: '', avatar: '', contacts: [], coins: 0, gifts: {} });
       } else {
-        const userRef = ref(db, 'users/' + username);
-        const snapshot = await get(userRef);
-        if (!snapshot.exists()) throw new Error('Пользователь не найден');
-        if (snapshot.val().password !== btoa(password)) throw new Error('Неверный пароль');
+        const snap = await get(ref(db, 'users/' + username));
+        if (!snap.exists()) throw new Error('Не найден');
+        if (snap.val().password !== btoa(password)) throw new Error('Неверный пароль');
       }
       localStorage.setItem('aurzw_me', username);
-      me = username;
       enterApp(username);
     } catch (err) {
       $('#authErr').textContent = err.message;
-      $('#authSubmit').textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
+      $('#authSubmit').textContent = 'Войти';
     }
   };
+
+  // Автовход
+  const saved = localStorage.getItem('aurzw_me');
+  if (saved) {
+    get(ref(db, 'users/' + saved)).then(snap => {
+      if (snap.exists()) enterApp(saved);
+      else localStorage.removeItem('aurzw_me');
+    });
+  }
 
   function enterApp(username) {
     me = username;
     $('#auth').style.display = 'none';
     $('#app').style.display = 'grid';
     
-    const loader = document.getElementById('loading');
-    if (loader) loader.remove();
-
-    onValue(ref(db, 'users'), (snapshot) => {
+    onValue(ref(db, 'users'), (snap) => {
       usersMap.clear();
-      const allUsers = snapshot.val();
-      snapshot.forEach(child => { usersMap.set(child.key, child.val()); });
+      snap.forEach(c => usersMap.set(c.key, c.val()));
+      const my = usersMap.get(me);
+      if (!my) return;
       
-      const myData = allUsers[me];
+      // Обновляем UI
+      $('#myCoins').textContent = my.coins || 0;
+      $('#meName').textContent = my.name || me;
+      if (my.avatar) $('#myAvatarMini').innerHTML = `<img src="${my.avatar}">`;
+      else $('#myAvatarMini').textContent = (my.name || me)[0].toUpperCase();
       
-      if (me === TARGET_RAZRAB && (!myData.coins || myData.coins < 100000)) {
-        update(ref(db, 'users/' + me), { coins: 100000 });
-        myData.coins = 100000;
-      }
-
-      updateMyProfileUI(myData);
-      myContacts = myData.contacts || [];
-      myChats = myData.chats || [];
+      myContacts = my.contacts || [];
       renderChats();
     });
 
-    onValue(ref(db, 'groups'), (snapshot) => {
-      groupsMap.clear();
-      snapshot.forEach(child => { groupsMap.set(child.key, child.val()); });
-      renderChats();
-    });
-
-    onChildAdded(ref(db, 'messages'), (snapshot) => {
-      const m = snapshot.val();
-      m.id = snapshot.key;
-      
-      const isCurrentChat = (peerType === 'user' && ((m.from === me && m.to === peer) || (m.from === peer && m.to === me))) ||
-                            (peerType !== 'user' && m.to === peer);
-      
-      if (isCurrentChat) {
-        currentChatMessages.push(m);
+    onChildAdded(ref(db, 'messages'), (snap) => {
+      const m = snap.val();
+      m.id = snap.key;
+      if ((m.from === me && m.to === peer) || (m.from === peer && m.to === me)) {
         appendMessage(m);
-      } else if (m.from !== me) {
-        const chatId = m.isGroup ? m.to : m.from;
-        if (!m.isGroup && !myContacts.includes(chatId)) {
-            myContacts.push(chatId);
-            update(ref(db, 'users/' + me), { contacts: myContacts });
-        }
-        
-        unreadCounts[chatId] = (unreadCounts[chatId] || 0) + 1;
-        renderChats();
       }
     });
-  }
-
-  function updateMyProfileUI(myData) {
-    if (!myData) return;
-    const displayName = myData.name ? `${myData.name} ${myData.surname || ''}`.trim() : me;
-    let badge = '';
-    if (me === TARGET_MIKS) badge = miksBadge;
-    if (me === TARGET_RAZRAB) badge = verifiedSVG;
-    if (me === TARGET_TESTER) badge = testerBadge;
-    
-    $('#meName').innerHTML = `${displayName} ${badge}`;
-    $('#myCoins').textContent = myData.coins || 0;
-    
-    myAvatarBase64 = myData.avatar;
-    if (myData.avatar) $('#myAvatarMini').innerHTML = `<img src="${myData.avatar}">`;
-    else $('#myAvatarMini').textContent = displayName[0].toUpperCase();
   }
 
   function renderChats() {
     const box = $('#users');
-    let html = '';
-
-    if (myChats.length > 0) {
-      html += myChats.map(chatId => {
-        const g = groupsMap.get(chatId);
-        if (!g) return '';
-        const unread = unreadCounts[chatId] || 0;
-        const unreadHtml = unread > 0 ? `<div class="unread-badge">${unread}</div>` : '';
-        const icon = g.type === 'channel' ? '📢' : '👥';
-        const subsCount = g.subscribers ? g.subscribers.length : 0;
-        const subsText = g.type === 'channel' ? `${subsCount} подписчиков` : `${subsCount} участников`;
-        
-        return `
-        <div class="user ${chatId === peer ? 'active' : ''}" data-id="${chatId}" data-type="${g.type}">
-          <div class="user-avatar" style="background:var(--accent); font-size:20px;">${icon}</div>
-          <div class="info">
-            <div class="name-row"><div class="name">${g.title}</div>${unreadHtml}</div>
-            <div class="subname">${subsText}</div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    if (myContacts.length > 0) {
-      html += myContacts.map(u => {
-        const data = usersMap.get(u);
-        if (!data) return '';
-        const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : u;
-        let badge = '';
-        if (u === TARGET_MIKS) badge = miksBadge;
-        if (u === TARGET_RAZRAB) badge = verifiedSVG;
-        if (u === TARGET_TESTER) badge = testerBadge;
-        
-        const avatarHtml = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
-        const unread = unreadCounts[u] || 0;
-        const unreadHtml = unread > 0 ? `<div class="unread-badge">${unread}</div>` : '';
-        return `
-        <div class="user ${u === peer ? 'active' : ''}" data-id="${u}" data-type="user">
-          <div class="user-avatar">${avatarHtml}</div>
-          <div class="info">
-            <div class="name-row"><div class="name">${displayName} ${badge}</div>${unreadHtml}</div>
-            <div class="subname">@${u}</div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    if (!html) {
-      box.innerHTML = '<div style="padding:20px;color:var(--text-muted);font-size:14px;text-align:center;">Нет чатов. Найдите друга или создайте группу (+).</div>';
-      return;
-    }
-    box.innerHTML = html;
-    box.querySelectorAll('.user').forEach(el => { el.onclick = () => openChat(el.dataset.id, el.dataset.type); });
+    if (!myContacts.length) return box.innerHTML = '<div style="padding:20px;color:var(--text-muted);">Нет чатов</div>';
+    box.innerHTML = myContacts.map(u => {
+      const data = usersMap.get(u) || { name: u, avatar: '' };
+      let badge = '';
+      if (u === 'miks') badge = miksBadge;
+      if (u === 'tester') badge = testerBadge;
+      if (u === 'razrab') badge = verifiedSVG;
+      
+      const av = data.avatar ? `<img src="${data.avatar}">` : `<div>${(data.name||u)[0].toUpperCase()}</div>`;
+      return `<div class="user" onclick="openChat('${u}')"><div class="user-avatar">${av}</div><div class="info"><div class="name">${data.name||u} ${badge}</div><div class="subname">@${u}</div></div></div>`;
+    }).join('');
   }
 
-  $('#searchBtn').onclick = async () => {
-    let query = $('#searchInput').value.trim().toLowerCase();
-    if (!query) return;
-    if (query.startsWith('@')) query = query.substring(1);
-    if (query === me) return alert('Это ваш юзернейм');
-    
-    let foundGroupId = null;
-    groupsMap.forEach((g, id) => { if (g.username === query) foundGroupId = id; });
-
-    if (foundGroupId) {
-      const g = groupsMap.get(foundGroupId);
-      if (myChats.includes(foundGroupId)) {
-        openChat(foundGroupId, g.type);
-      } else {
-        if(confirm(`Найдено: ${g.title}. Подписаться?`)) {
-          const newChats = [...myChats, foundGroupId];
-          const currentSubs = g.subscribers || [];
-          if (!currentSubs.includes(me)) {
-            const newSubs = [...currentSubs, me];
-            await update(ref(db, 'groups/' + foundGroupId), { subscribers: newSubs });
-          }
-          await update(ref(db, 'users/' + me), { chats: newChats });
-          openChat(foundGroupId, g.type);
-        }
-      }
-      $('#searchInput').value = '';
-      return;
-    }
-
-    if (usersMap.has(query)) {
-      if (myContacts.includes(query)) { openChat(query, 'user'); $('#searchInput').value = ''; return; }
-      const newContacts = [...myContacts, query];
-      await update(ref(db, 'users/' + me), { contacts: newContacts });
-      $('#searchInput').value = '';
-      openChat(query, 'user');
-    } else {
-      alert('Ничего не найдено. Проверьте ник или ссылку на канал.');
-    }
-  };
-
-  $('#newGroupBtn').onclick = () => { $('#chatTitle').value = ''; $('#chatUsername').value = ''; $('#chatErr').textContent = ''; $('#createChatModal').style.display = 'flex'; };
-  $('#closeCreateChatBtn').onclick = () => $('#createChatModal').style.display = 'none';
-  
-  $('#createChatBtn').onclick = async () => {
-    const title = $('#chatTitle').value.trim();
-    const username = $('#chatUsername').value.trim().toLowerCase().replace('@', '');
-    const type = $('#chatType').value;
-    
-    if (!title) return $('#chatErr').textContent = 'Введите название';
-    if (!username) return $('#chatErr').textContent = 'Введите ссылку (username)';
-    
-    let isTaken = false;
-    groupsMap.forEach(g => { if (g.username === username) isTaken = true; });
-    if (isTaken) return $('#chatErr').textContent = 'Эта ссылка уже занята';
-    
-    $('#createChatBtn').textContent = 'Создание...';
-    const chatId = 'group_' + Date.now();
-    
-    await set(ref(db, 'groups/' + chatId), { 
-      title, type, owner: me, createdAt: Date.now(), username, subscribers: [me] 
-    });
-    
-    const newChats = [...myChats, chatId];
-    await update(ref(db, 'users/' + me), { chats: newChats });
-    
-    $('#createChatModal').style.display = 'none';
-    $('#createChatBtn').textContent = 'Создать';
-    openChat(chatId, type);
-  };
-
-  async function openChat(id, type) {
+  window.openChat = function(id) {
     peer = id;
-    peerType = type;
-    unreadCounts[id] = 0;
-    renderChats();
+    const data = usersMap.get(id);
+    let badge = '';
+    if (id === 'miks') badge = miksBadge;
+    if (id === 'tester') badge = testerBadge;
+    if (id === 'razrab') badge = verifiedSVG;
     
-    let displayName, avatarHtml, subtext, badge = '';
-    if (type === 'user') {
-      const data = usersMap.get(id);
-      displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : id;
-      if (id === TARGET_MIKS) badge = miksBadge;
-      if (id === TARGET_RAZRAB) badge = verifiedSVG;
-      if (id === TARGET_TESTER) badge = testerBadge;
-      
-      avatarHtml = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#fff">${displayName[0].toUpperCase()}</div>`;
-      subtext = `@${id}`;
-    } else {
-      const g = groupsMap.get(id);
-      displayName = g.title;
-      avatarHtml = g.type === 'channel' ? '📢' : '👥';
-      
-      const subsCount = g.subscribers ? g.subscribers.length : 0;
-      subtext = g.type === 'channel' ? `Канал • ${subsCount} подписчиков • @${g.username}` : `Группа • ${subsCount} участников • @${g.username}`;
-    }
-      
-    $('#chatHeaderContent').innerHTML = `
-      <div class="user-avatar">${avatarHtml}</div>
-      <div>
-        <span style="display:flex;align-items:center;gap:6px;">${displayName} ${badge}</span>
-        <span style="color:var(--text-muted);font-size:13px;font-weight:normal">${subtext}</span>
-      </div>`;
+    const av = data.avatar ? `<img src="${data.avatar}">` : `<div>${(data.name||id)[0].toUpperCase()}</div>`;
+    $('#chatHeaderContent').innerHTML = `<div class="user-avatar" style="width:40px;height:40px;">${av}</div><div><div style="font-weight:bold;">${data.name||id} ${badge}</div><div style="font-size:12px;color:var(--text-muted);">@${id}</div></div>`;
     
-    let canWrite = true;
-    if (type === 'channel') {
-      const g = groupsMap.get(id);
-      if (g.owner !== me) canWrite = false;
-    }
-
-    $('#msgInput').disabled = !canWrite;
-    $('#attachBtn').disabled = !canWrite;
-    $('#circleBtn').disabled = !canWrite;
-    $('#voiceBtn').disabled = !canWrite;
-    $('#sendBtn').disabled = !canWrite;
-    $('#msgInput').placeholder = canWrite ? 'Сообщение' : 'В этом канале пишут только админы';
-    
+    $('#msgInput').disabled = false;
+    $('#attachBtn').disabled = false;
+    $('#sendBtn').disabled = false;
     $('#app').classList.add('chat-open');
-    
     $('#messages').innerHTML = '';
-    currentChatMessages = [];
-    const snapshot = await get(ref(db, 'messages'));
-    snapshot.forEach(child => {
-      const m = child.val();
-      m.id = child.key;
-      const match = (type === 'user' && ((m.from === me && m.to === id) || (m.from === id && m.to === me))) ||
-                    (type !== 'user' && m.to === id);
-      if (match) currentChatMessages.push(m);
+    
+    get(ref(db, 'messages')).then(snap => {
+      const msgs = [];
+      snap.forEach(c => {
+        const m = c.val();
+        if ((m.from === me && m.to === id) || (m.from === id && m.to === me)) msgs.push({...m, id: c.key});
+      });
+      msgs.sort((a,b) => a.ts - b.ts).forEach(appendMessage);
     });
-    currentChatMessages.sort((a,b) => a.ts - b.ts);
-    currentChatMessages.forEach(appendMessage);
-    if(canWrite) $('#msgInput').focus();
-  }
+  };
 
   function appendMessage(m) {
     const box = $('#messages');
-    const wrapper = document.createElement('div');
-    wrapper.className = 'msg-wrapper ' + (m.from === me ? 'out' : 'in');
-    
     const d = document.createElement('div');
     d.className = 'msg ' + (m.from === me ? 'out' : 'in');
-    
-    if (peerType !== 'user' && m.from !== me) {
-      const authorData = usersMap.get(m.from);
-      const authorName = authorData && authorData.name ? authorData.name : m.from;
-      const author = document.createElement('div');
-      author.className = 'msg-author';
-      author.textContent = authorName;
-      d.appendChild(author);
-    }
-    
+    if (m.text) d.textContent = m.text;
+    if (m.image) d.innerHTML += `<img src="${m.image}">`;
     if (m.isGift) {
-      const giftDiv = document.createElement('div');
-      giftDiv.className = 'gift-message';
-      const giftInfo = gifts[m.giftId];
-      if (giftInfo) {
-        giftDiv.innerHTML = `
-          <img src="${giftInfo.img}">
-          <div class="gift-text">Подарок от @${m.from}</div>
-        `;
-        d.appendChild(giftDiv);
-      }
-    } else if (m.image) {
-      const img = document.createElement('img'); img.src = m.image; img.onclick = () => window.open(m.image, '_blank'); d.appendChild(img);
-    } else if (m.video) {
-      if (m.isCircle) {
-        const container = document.createElement('div'); container.className = 'circle-video';
-        const video = document.createElement('video'); video.src = m.video; video.autoplay = true; video.loop = true; video.playsInline = true;
-        container.appendChild(video); d.appendChild(container);
-      } else {
-        const video = document.createElement('video'); video.src = m.video; video.controls = true; d.appendChild(video);
-      }
-    } else if (m.audio) {
-      const vContainer = document.createElement('div'); vContainer.className = 'voice-msg';
-      const audio = document.createElement('audio'); audio.src = m.audio; audio.controls = true; vContainer.appendChild(audio); d.appendChild(vContainer);
-    } else {
-      d.textContent = m.text;
+      d.innerHTML += `<div class="gift-message"><img src="${giftImg}"><div class="gift-text">Подарок от @${m.from}</div></div>`;
     }
-    
-    if (m.text && (m.image || m.video || m.audio || m.isGift)) {
-        const txt = document.createElement('div'); txt.textContent = m.text; txt.style.marginTop = '6px'; d.appendChild(txt);
-    }
-    wrapper.appendChild(d);
-
-    if (m.from === me) {
-      const actions = document.createElement('div');
-      actions.className = 'msg-actions';
-      actions.innerHTML = `<span style="cursor:pointer;">Удалить для всех</span>`;
-      actions.onclick = async () => {
-        if(confirm('Удалить это сообщение у всех?')) { await remove(ref(db, 'messages/' + m.id)); wrapper.remove(); }
-      };
-      wrapper.appendChild(actions);
-    }
-    box.appendChild(wrapper);
+    box.appendChild(d);
     box.scrollTop = box.scrollHeight;
   }
 
-  function sendMessage(payload) {
-    payload.from = me;
-    payload.ts = Date.now();
-    payload.to = peer;
-    payload.isGroup = (peerType !== 'user');
-    push(ref(db, 'messages'), payload);
-  }
-
+  // Отправка
   $('#msgForm').onsubmit = (e) => {
     e.preventDefault();
     const text = $('#msgInput').value.trim();
     if (!text || !peer) return;
-    sendMessage({ text });
+    push(ref(db, 'messages'), { from: me, to: peer, text, ts: Date.now() });
     $('#msgInput').value = '';
   };
 
+  // Фото
   $('#attachBtn').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = (e) => {
     const file = e.target.files[0];
     if (!file || !peer) return;
-    $('#attachBtn').textContent = '⏳';
-    const isVideo = file.type.startsWith('video/');
-
-    if (isVideo) {
-      const video = document.createElement('video'); video.src = URL.createObjectURL(file); video.muted = true;
-      video.onloadedmetadata = () => {
-        const maxDuration = Math.min(video.duration, 10);
-        const canvas = document.createElement('canvas'); canvas.width = video.videoWidth / 2; canvas.height = video.videoHeight / 2;
-        const ctx = canvas.getContext('2d'); const stream = canvas.captureStream(15);
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: 500000 });
-        const chunks = [];
-        recorder.ondataavailable = e => chunks.push(e.data);
-        recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: 'video/webm' });
-          const reader = new FileReader();
-          reader.onload = (event) => { sendMessage({ video: event.target.result }); $('#attachBtn').textContent = '📎'; $('#fileInput').value = ''; };
-          reader.readAsDataURL(blob);
-        };
-        recorder.start(); video.play(); video.currentTime = 0;
-        const drawFrame = () => {
-          if (video.currentTime < maxDuration && !video.paused && !video.ended) {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height); requestAnimationFrame(drawFrame);
-          } else { video.pause(); recorder.stop(); }
-        };
-        drawFrame();
-      };
-    } else {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas'); const MAX_WIDTH = 800;
-          const scale = MAX_WIDTH / img.width; canvas.width = MAX_WIDTH; canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const base64Image = canvas.toDataURL('image/jpeg', 0.6);
-          sendMessage({ image: base64Image });
-          $('#attachBtn').textContent = '📎'; $('#fileInput').value = '';
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  let mediaRecorder, audioChunks = [], currentStream = null, videoChunks = [];
-
-  $('#voiceBtn').onclick = async () => {
-    if (!peer) return;
-    $('#recTitle').textContent = 'Запись голоса...';
-    $('#mediaRecorderModal').style.display = 'flex'; $('#mediaPreview').style.display = 'none';
-    try {
-      currentStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(currentStream); audioChunks = [];
-      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-      mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.onload = (event) => { sendMessage({ audio: event.target.result }); };
-        reader.readAsDataURL(audioBlob); closeRecorder();
-      };
-      mediaRecorder.start();
-    } catch (err) { alert('Нет доступа к микрофону!'); closeRecorder(); }
-  };
-
-  $('#circleBtn').onclick = async () => {
-    if (!peer) return;
-    $('#recTitle').textContent = 'Запись кружка...';
-    $('#mediaRecorderModal').style.display = 'flex'; $('#mediaPreview').style.display = 'block';
-    try {
-      currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
-      $('#mediaPreview').srcObject = currentStream;
-      const audioTrack = currentStream.getAudioTracks()[0];
-      const video = document.createElement('video'); video.srcObject = currentStream; video.muted = true; video.play();
-      const canvas = document.createElement('canvas'); canvas.width = 300; canvas.height = 300;
-      const ctx = canvas.getContext('2d'); const stream = canvas.captureStream(15);
-      if (audioTrack) stream.addTrack(audioTrack);
-
-      mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: 500000 }); videoChunks = [];
-      mediaRecorder.ondataavailable = e => videoChunks.push(e.data);
-      mediaRecorder.onstop = () => {
-        const videoBlob = new Blob(videoChunks, { type: 'video/webm' });
-        const reader = new FileReader();
-        reader.onload = (event) => { sendMessage({ video: event.target.result, isCircle: true }); };
-        reader.readAsDataURL(videoBlob); closeRecorder();
-      };
-      const drawFrame = () => {
-        if(mediaRecorder.state === 'recording') {
-          const size = Math.min(video.videoWidth, video.videoHeight);
-          const x = (video.videoWidth - size) / 2; const y = (video.videoHeight - size) / 2;
-          ctx.drawImage(video, x, y, size, size, 0, 0, canvas.width, canvas.height);
-          requestAnimationFrame(drawFrame);
-        }
-      };
-      mediaRecorder.start(); drawFrame();
-      setTimeout(() => { if (mediaRecorder.state === 'recording') mediaRecorder.stop(); }, 15000);
-    } catch (err) { alert('Нет доступа к камере!'); closeRecorder(); }
-  };
-
-  function closeRecorder() {
-    if (currentStream) currentStream.getTracks().forEach(t => t.stop());
-    $('#mediaRecorderModal').style.display = 'none'; $('#mediaPreview').srcObject = null;
-  }
-  $('#stopRecBtn').onclick = () => { if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop(); };
-  $('#cancelRecBtn').onclick = () => {
-    if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.onstop = null; mediaRecorder.stop(); }
-    closeRecorder();
-  };
-
-  // --- ПРОФИЛЬ ---
-  $('#myProfileBtn').onclick = () => {
-    $('#profErr').textContent = '';
-    get(ref(db, 'users/' + me)).then(snapshot => {
-      const my = snapshot.val();
-      $('#profName').value = my.name || '';
-      $('#profSurname').value = my.surname || '';
-      $('#profUsername').value = me;
-      $('#profNewPass').value = '';
-      if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
-      else $('#avatarPreview').innerHTML = '👤';
-      
-      renderMyGifts(my.gifts || {});
-      $('#profileModal').style.display = 'flex';
-    });
-  };
-
-  function renderMyGifts(myGifts) {
-    const container = $('#myGiftsContainer');
-    container.innerHTML = '';
-    if (Object.keys(myGifts).length === 0) {
-      container.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center; width:100%;">У вас пока нет подарков</div>';
-      return;
-    }
-    for (const [giftId, giftData] of Object.entries(myGifts)) {
-      const giftInfo = gifts[giftId];
-      if (!giftInfo) continue;
-      const gDiv = document.createElement('div');
-      gDiv.className = 'gift-card';
-      gDiv.innerHTML = `
-        <img src="${giftInfo.img}">
-        <div class="gift-from">от @${giftData.from}</div>
-        <div class="gift-transfer" data-gift="${giftId}">Передать</div>
-      `;
-      gDiv.querySelector('.gift-transfer').onclick = () => {
-        giftToTransfer = giftId;
-        $('#transferInput').value = '';
-        $('#transferErr').textContent = '';
-        $('#transferModal').style.display = 'flex';
-      };
-      container.appendChild(gDiv);
-    }
-  }
-
-  $('#closeProfileBtn').onclick = () => $('#profileModal').style.display = 'none';
-  $('#logoutBtnModal').onclick = () => { localStorage.removeItem('aurzw_me'); location.reload(); };
-
-  $('#avatarBox').onclick = () => $('#avatarInput').click();
-  $('#avatarInput').onchange = (e) => {
-    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const canvas = document.createElement('canvas'); canvas.width = 150; canvas.height = 150;
-        const ctx = canvas.getContext('2d'); const size = Math.min(img.width, img.height);
-        const x = (img.width - size) / 2; const y = (img.height - size) / 2;
-        ctx.drawImage(img, x, y, size, size, 0, 0, 150, 150);
-        const base64 = canvas.toDataURL('image/jpeg', 0.7);
-        $('#avatarPreview').innerHTML = `<img src="${base64}">`; myAvatarBase64 = base64;
+        const canvas = document.createElement('canvas');
+        const scale = 800 / img.width;
+        canvas.width = 800; canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const b64 = canvas.toDataURL('image/jpeg', 0.6);
+        push(ref(db, 'messages'), { from: me, to: peer, image: b64, ts: Date.now() });
+        $('#fileInput').value = '';
       };
-      img.src = event.target.result;
+      img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   };
 
-  $('#saveProfileBtn').onclick = async () => {
-    const name = $('#profName').value.trim(); const surname = $('#profSurname').value.trim();
-    const newUsername = $('#profUsername').value.trim().toLowerCase();
-    const newPass = $('#profNewPass').value;
-    if (!newUsername) return $('#profErr').textContent = 'Юзернейм не может быть пустым';
-    $('#saveProfileBtn').textContent = 'Сохранение...'; $('#profErr').textContent = '';
-
-    try {
-      let updates = { name, surname, avatar: myAvatarBase64 };
-      if (newPass) updates.password = btoa(newPass);
-
-      if (newUsername !== me) {
-        const newRef = ref(db, 'users/' + newUsername); const snap = await get(newRef);
-        if (snap.exists()) throw new Error('Этот юзернейм уже занят');
-        const myRef = ref(db, 'users/' + me); const mySnap = await get(myRef); const myData = mySnap.val();
-        await set(newRef, { ...myData, ...updates });
-        const msgRef = ref(db, 'messages'); const msgSnap = await get(msgRef);
-        if (msgSnap.exists()) {
-          const msgUpdates = {};
-          msgSnap.forEach(child => {
-            const m = child.val();
-            if (m.from === me) msgUpdates[`messages/${child.key}/from`] = newUsername;
-            if (m.to === me) msgUpdates[`messages/${child.key}/to`] = newUsername;
-          });
-          if (Object.keys(msgUpdates).length > 0) await update(ref(db), msgUpdates);
-        }
-        const allUsersSnap = await get(ref(db, 'users')); const contactUpdates = {};
-        allUsersSnap.forEach(child => {
-          const u = child.val();
-          if (u.contacts && u.contacts.includes(me)) {
-            const newC = u.contacts.map(c => c === me ? newUsername : c);
-            contactUpdates[`users/${child.key}/contacts`] = newC;
-          }
-        });
-        if(Object.keys(contactUpdates).length > 0) await update(ref(db), contactUpdates);
-        await remove(myRef); localStorage.setItem('aurzw_me', newUsername); me = newUsername; location.reload(); 
-      } else {
-        await update(ref(db, 'users/' + me), updates);
-        $('#saveProfileBtn').textContent = 'Сохранить'; $('#profileModal').style.display = 'none';
-      }
-    } catch (err) {
-      $('#profErr').textContent = err.message; $('#saveProfileBtn').textContent = 'Сохранить';
-    }
-  };
-
-  $('#backBtn').onclick = (e) => {
-    e.stopPropagation(); peer = null; peerType = 'user';
-    $('#app').classList.remove('chat-open');
-    $('#chatHeaderContent').innerHTML = 'Выберите собеседника';
-    renderChats();
-  };
-
-  // --- МАРКЕТПЛЕЙС ---
-  $('#openMarketBtn').onclick = (e) => { e.stopPropagation(); $('#marketErr').textContent = ''; $('#marketModal').style.display = 'flex'; };
-  $('#openMarketBtn2').onclick = () => { $('#profileModal').style.display = 'none'; $('#marketErr').textContent = ''; $('#marketModal').style.display = 'flex'; };
-  $('#closeMarketBtn').onclick = () => $('#marketModal').style.display = 'none';
-
-  async function buyGift(giftId, target = me) {
-    const gift = gifts[giftId];
-    const myRef = ref(db, 'users/' + me);
-    const snap = await get(myRef);
-    const myData = snap.val();
-    
-    if ((myData.coins || 0) < gift.price) {
-      return alert('Недостаточно монет!');
-    }
-    
-    const newCoins = (myData.coins || 0) - gift.price;
-    let myGifts = myData.gifts || {};
-    myGifts[giftId] = { from: me };
-    
-    await update(myRef, { coins: newCoins });
-
-    if (target !== me) {
-      const targetRef = ref(db, 'users/' + target);
-      const targetSnap = await get(targetRef);
-      const targetData = targetSnap.val();
-      let targetGifts = targetData.gifts || {};
-      targetGifts[giftId] = { from: me };
-      await update(targetRef, { gifts: targetGifts });
-      
-      push(ref(db, 'messages'), {
-        from: me, to: target, isGift: true, giftId: giftId, text: '', ts: Date.now()
-      });
-      
-      alert(`Вы подарили ${gift.name} пользователю @${target}!`);
-      $('#viewProfileModal').style.display = 'none';
-    } else {
-      await update(myRef, { gifts: myGifts });
-      $('#marketErr').textContent = 'Подарок успешно куплен!';
-      setTimeout(() => $('#marketErr').textContent = '', 2000);
-    }
-  }
-
-  $('#buySkullBtn').onclick = () => buyGift('skull');
-  $('#buyCatBtn').onclick = () => buyGift('cat');
-
-  // --- МАГАЗИН МОНЕТ ---
-  $('#openCoinShopBtn').onclick = () => { $('#profileModal').style.display = 'none'; $('#coinShopErr').textContent = ''; $('#coinShopModal').style.display = 'flex'; };
-  $('#closeCoinShopBtn').onclick = () => $('#coinShopModal').style.display = 'none';
-
-  $('.buyCoinBtn').forEach(btn => {
-    btn.onclick = async () => {
-      const amount = parseInt(btn.dataset.amount);
-      $('#coinShopErr').textContent = `Для покупки переведите деньги по СБП на номер 2204 3211 9383 8711 и нажмите "Я оплатил".`;
-      
-      const originalText = btn.textContent;
-      btn.textContent = 'Я оплатил';
-      btn.style.background = '#43a047';
-      
-      btn.onclick = async () => {
-        const myRef = ref(db, 'users/' + me);
-        const snap = await get(myRef);
-        const myData = snap.val();
-        const newCoins = (myData.coins || 0) + amount;
-        
-        await update(myRef, { coins: newCoins });
-        $('#coinShopErr').style.color = '#81c784';
-        $('#coinShopErr').textContent = `Успешно! Начислено ${amount} монет.`;
-        setTimeout(() => {
-          $('#coinShopModal').style.display = 'none';
-          $('#coinShopErr').style.color = '#ef5350';
-          btn.textContent = originalText;
-          btn.style.background = '';
-          btn.onclick = null;
-        }, 2000);
-      };
-    };
-  });
-
-  // --- ПЕРЕДАЧА ПОДАРКА ---
-  $('#closeTransferBtn').onclick = () => $('#transferModal').style.display = 'none';
-  
-  $('#doTransferBtn').onclick = async () => {
-    const target = $('#transferInput').value.trim().toLowerCase().replace('@', '');
-    if (!target) return $('#transferErr').textContent = 'Введите ник';
-    if (target === me) return $('#transferErr').textContent = 'Нельзя передать самому себе';
-    if (!usersMap.has(target)) return $('#transferErr').textContent = 'Пользователь не найден';
-    if (!giftToTransfer) return;
-
-    const myRef = ref(db, 'users/' + me);
-    const targetRef = ref(db, 'users/' + target);
-
-    const mySnap = await get(myRef);
-    const targetSnap = await get(targetRef);
-    
-    const myData = mySnap.val();
-    const targetData = targetSnap.val();
-
-    let myGifts = myData.gifts || {};
-    delete myGifts[giftToTransfer];
-    
-    let targetGifts = targetData.gifts || {};
-    targetGifts[giftToTransfer] = { from: me };
-
-    await update(myRef, { gifts: myGifts });
-    await update(targetRef, { gifts: targetGifts });
-
-    push(ref(db, 'messages'), {
-      from: me, to: target, isGift: true, giftId: giftToTransfer, text: '', ts: Date.now()
-    });
-
-    $('#transferModal').style.display = 'none';
-    alert(`Подарок успешно передан @${target}!`);
-    
-    if ($('#profileModal').style.display === 'flex') {
-      renderMyGifts(myGifts);
-    }
-  };
-
-  // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ ---
-  $('#viewPeerProfileBtn').onclick = () => {
+  // Открытие чужого профиля (по клику на шапку)
+  $('#chatHeader').onclick = () => {
     if (!peer) return;
-
-    if (peerType === 'user') {
-      const data = usersMap.get(peer);
-      if (!data) return;
-      
-      profileToGift = peer;
-      
-      const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
-      let badge = '';
-      if (peer === TARGET_MIKS) badge = miksBadge;
-      if (peer === TARGET_RAZRAB) badge = verifiedSVG;
-      if (peer === TARGET_TESTER) badge = testerBadge;
-      
-      $('#viewAvatarPreview').innerHTML = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
-      $('#viewName').innerHTML = `${displayName} ${badge}`;
-      $('#viewUsername').textContent = '@' + peer;
-
-      const giftsContainer = $('#viewGiftsContainer');
-      giftsContainer.innerHTML = '';
-      if (data.gifts && Object.keys(data.gifts).length > 0) {
-        for (const [giftId, giftData] of Object.entries(data.gifts)) {
-          const giftInfo = gifts[giftId];
-          if (!giftInfo) continue;
-          
-          const gDiv = document.createElement('div');
-          gDiv.className = 'gift-card';
-          gDiv.innerHTML = `
-            <img src="${giftInfo.img}">
-            <div class="gift-from">от @${giftData.from}</div>
-          `;
-          giftsContainer.appendChild(gDiv);
-        }
-      } else {
-        giftsContainer.innerHTML = '<div style="color:var(--text-muted); font-size:14px; width:100%; text-align:center;">Пока нет подарков</div>';
+    const data = usersMap.get(peer);
+    if (!data) return;
+    profileToGift = peer;
+    
+    let badge = '';
+    if (peer === 'miks') badge = miksBadge;
+    if (peer === 'tester') badge = testerBadge;
+    if (peer === 'razrab') badge = verifiedSVG;
+    
+    $('#viewAvatarPreview').innerHTML = data.avatar ? `<img src="${data.avatar}">` : `<div style="font-size:36px;">${(data.name||peer)[0].toUpperCase()}</div>`;
+    $('#viewName').innerHTML = (data.name||peer) + ' ' + badge;
+    $('#viewUsername').textContent = '@' + peer;
+    
+    const gCont = $('#viewGiftsContainer');
+    gCont.innerHTML = '';
+    if (data.gifts && Object.keys(data.gifts).length > 0) {
+      for (const [gId, gData] of Object.entries(data.gifts)) {
+        gCont.innerHTML += `<div class="gift-card"><img src="${giftImg}"><div class="gift-from">от @${gData.from}</div></div>`;
       }
-      
-      $('#viewProfileModal').style.display = 'flex';
     } else {
-      const g = groupsMap.get(peer);
-      if (!g) return;
-      
-      $('#vcName').textContent = g.title;
-      $('#vcUsername').textContent = '@' + g.username;
-      const subsCount = g.subscribers ? g.subscribers.length : 0;
-      $('#vcStats').textContent = g.type === 'channel' ? `${subsCount} подписчиков` : `${subsCount} участников`;
-      
-      if (g.owner === me) {
-        $('#deleteChannelBtn').style.display = 'block';
-      } else {
-        $('#deleteChannelBtn').style.display = 'none';
-      }
-      
-      $('#viewChannelModal').style.display = 'flex';
+      gCont.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">Нет подарков</div>';
     }
+    $('#viewProfileModal').style.display = 'flex';
   };
 
   $('#closeViewProfileBtn').onclick = () => $('#viewProfileModal').style.display = 'none';
-  $('#closeViewChannelBtn').onclick = () => $('#viewChannelModal').style.display = 'none';
 
-  $('#deleteChannelBtn').onclick = async () => {
-    if (!peer) return;
-    if (confirm('Вы уверены, что хотите удалить этот канал/группу?')) {
-      await remove(ref(db, 'groups/' + peer));
-      const newChats = myChats.filter(c => c !== peer);
-      await update(ref(db, 'users/' + me), { chats: newChats });
-      
-      $('#viewChannelModal').style.display = 'none';
-      $('#backBtn').click();
-    }
+  // Мой профиль
+  $('#myProfileBtn').onclick = () => {
+    const my = usersMap.get(me);
+    $('#profName').value = my.name || '';
+    $('#profSurname').value = my.surname || '';
+    if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
+    else $('#avatarPreview').innerHTML = '👤';
+    $('#profileModal').style.display = 'flex';
   };
 
-  $('#sendGiftBtn').onclick = () => {
+  $('#closeProfileBtn').onclick = () => $('#profileModal').style.display = 'none';
+  $('#logoutBtnModal').onclick = () => { localStorage.removeItem('aurzw_me'); location.reload(); };
+
+  $('#saveProfileBtn').onclick = async () => {
+    const n = $('#profName').value;
+    const s = $('#profSurname').value;
+    await update(ref(db, 'users/' + me), { name: n, surname: s, avatar: myAvatarBase64 });
+    $('#profileModal').style.display = 'none';
+  };
+
+  // Аватар
+  $('#avatarBox').onclick = () => $('#avatarInput').click();
+  $('#avatarInput').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 150; canvas.height = 150;
+        const ctx = canvas.getContext('2d');
+        const size = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width-size)/2, (img.height-size)/2, size, size, 0, 0, 150, 150);
+        myAvatarBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        $('#avatarPreview').innerHTML = `<img src="${myAvatarBase64}">`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Маркет
+  $('#openMarketBtn').onclick = () => $('#marketModal').style.display = 'flex';
+  $('#openMarketBtn2').onclick = () => { $('#profileModal').style.display = 'none'; $('#marketModal').style.display = 'flex'; };
+  $('#closeMarketBtn').onclick = () => $('#marketModal').style.display = 'none';
+
+  $('#buyGiftBtn').onclick = async () => {
+    const my = usersMap.get(me);
+    if ((my.coins || 0) < 10) return $('#marketErr').textContent = 'Мало монет';
+    await update(ref(db, 'users/' + me), { coins: my.coins - 10 });
+    $('#marketErr').textContent = 'Куплено!';
+    setTimeout(() => $('#marketErr').textContent = '', 2000);
+  };
+
+  // Отправка подарка
+  $('#sendGiftBtn').onclick = async () => {
     if (!profileToGift) return;
-    $('#viewProfileModal').style.display = 'none';
+    const my = usersMap.get(me);
+    if ((my.coins || 0) < 10) return alert('Мало монет');
     
-    if (confirm("Подарить Череп (10 монет)? Нажмите ОК. Или Отмена, чтобы подарить Котика (15 монет).")) {
-        buyGift('skull', profileToGift);
-    } else {
-        buyGift('cat', profileToGift);
-    }
+    const target = profileToGift;
+    const tSnap = await get(ref(db, 'users/' + target));
+    const tData = tSnap.val();
+    
+    let tGifts = tData.gifts || {};
+    tGifts['gift_'+Date.now()] = { from: me };
+    
+    await update(ref(db, 'users/' + target), { gifts: tGifts });
+    await update(ref(db, 'users/' + me), { coins: my.coins - 10 });
+    push(ref(db, 'messages'), { from: me, to: target, isGift: true, ts: Date.now() });
+    
+    alert('Подарок отправлен!');
+    $('#viewProfileModal').style.display = 'none';
   };
+
+  // Поиск
+  $('#searchBtn').onclick = async () => {
+    const q = $('#searchInput').value.trim().toLowerCase();
+    if (!q || q === me) return;
+    if (usersMap.has(q)) {
+      if (!myContacts.includes(q)) {
+        myContacts.push(q);
+        await update(ref(db, 'users/' + me), { contacts: myContacts });
+      }
+      openChat(q);
+      $('#searchInput').value = '';
+    } else alert('Не найден');
+  };
+
+  $('#backBtn').onclick = () => {
+    peer = null;
+    $('#app').classList.remove('chat-open');
+    $('#chatHeaderContent').innerHTML = '';
+    renderChats();
+  };
+
 </script>
 </body>
   </html>
