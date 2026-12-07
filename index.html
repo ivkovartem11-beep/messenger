@@ -194,13 +194,13 @@ const modalOverlay = $('modalOverlay'), modalContent = $('modalContent');
 
 let authMode = 'login';
 
-// ИСПОЛЬЗУЕМ КАРТИНКИ ВМЕСТО ЭМОДЗИ
+// ССЫЛКИ НА КАРТИНКИ (ПРОВЕРЕНЫ)
 const GIFTS = {
-  cat: { id: 'cat', name: 'Мультяшный кот', icon: '🐱', price: 10 }, // Оставил эмодзи, если хочешь заменю
+  cat: { id: 'cat', name: 'Мультяшный кот', icon: '🐱', price: 10 },
   skeleton: { id: 'skeleton', name: 'Мультяшный скелет', icon: '💀', price: 15 },
   heart: { id: 'heart', name: 'Сердечко', icon: '❤️', price: 20 },
-  cola: { id: 'cola', name: 'Мультяшная Кола', icon: 'https://i.ibb.co/68033Z3/coca.png', price: 350 },
-  pepsi: { id: 'pepsi', name: 'Мультяшная Пепси', icon: 'https://i.ibb.co/3W1Y6sK/pepsi.png', price: 350 }
+  cola: { id: 'cola', name: 'Мультяшная Кола', icon: 'https://i.postimg.cc/3JkR6Z5P/coca.png', price: 350 },
+  pepsi: { id: 'pepsi', name: 'Мультяшная Пепси', icon: 'https://i.postimg.cc/9M4c6J4R/pepsi.png', price: 350 }
 };
 
 function getSvgAvatar(type) {
@@ -283,7 +283,6 @@ logoutBtn.addEventListener('click', () => {
   if (state.unsubMessages) state.unsubMessages(); if (state.unsubChats) state.unsubChats(); 
   if (state.unsubMyProfile) state.unsubMyProfile(); if (state.unsubPeerProfile) state.unsubPeerProfile();
   if (state.lastActiveInterval) clearInterval(state.lastActiveInterval);
-  localStorage.removeItem('lastChatPeerId');
   auth.signOut();
 });
 
