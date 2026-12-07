@@ -287,14 +287,27 @@ async function uploadImageToImgBB(base64Data) {
   return data.data.url;
 }
 
-// НОВЫЙ ХОСТИНГ 0x0.st
-async function uploadFileTo0x0(blob, ext) {
+// НОВЫЙ ХОСТИНГ TMPFILES.ORG
+async function uploadFileToTmpFiles(blob, ext) {
   const formData = new FormData();
   formData.append('file', blob, `file.${ext}`);
-  const res = await fetch('https://0x0.st', { method: 'POST', body: formData });
-  const url = await res.text();
-  if (!url.startsWith('http')) throw new Error('Ошибка загрузки. Сервер ответил: ' + url);
-  return url.trim();
+  
+  const res = await fetch('https://tmpfiles.org/api/v1/upload', { 
+    method: 'POST', 
+    body: formData 
+  });
+  
+  const data = await res.json();
+  
+  if (!data.data || !data.data.url) {
+    throw new Error('Ошибка загрузки на tmpfiles');
+  }
+  
+  // TmpFiles отдает ссылку для просмотра (с /dl/), нам нужна прямая ссылка
+  // Пример: https://tmpfiles.org/12345/file.webm -> https://tmpfiles.org/dl/12345/file.webm
+  const directUrl = data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+  
+  return directUrl;
 }
 
 /* ===================== AUTH ===================== */
@@ -635,7 +648,7 @@ fileInput.addEventListener('change', async e => {
   } else if (file.type.startsWith('video/')) {
     if (file.size > 20 * 1024 * 1024) return alert('Видео больше 20MB!');
     try {
-      const url = await uploadFileTo0x0(file, file.name.split('.').pop());
+      const url = await uploadFileToTmpFiles(file, file.name.split('.').pop());
       await sendMsgToDb({ videoUrl: url }, '🎬 Видео');
     } catch (err) { alert('Ошибка: ' + err.message); }
   }
@@ -657,7 +670,7 @@ async function startRecording() {
       
       $('micBtn').classList.remove('recording'); $('micBtn').textContent = '🎤';
       try {
-        const url = await uploadFileTo0x0(blob, 'webm');
+        const url = await uploadFileToTmpFiles(blob, 'webm');
         await sendMsgToDb({ audioUrl: url }, '🎤 Голосовое');
       } catch (err) { alert('Ошибка отправки: ' + err.message); }
     };
@@ -731,7 +744,7 @@ $('sendCircleBtn').addEventListener('click', async () => {
   $('sendCircleBtn').textContent = '⏳';
   
   try {
-    const url = await uploadFileTo0x0(blob, 'webm');
+    const url = await uploadFileToTmpFiles(blob, 'webm');
     await sendMsgToDb({ videoUrl: url, isCircle: true }, '⭕ Видеосообщение'); 
     closeCircleRecorder();
   } catch (err) { 
