@@ -254,14 +254,14 @@
       <p style="text-align:center; font-size:14px; color:var(--text-muted); margin-bottom:10px;">Покупайте подарки и дарите их друзьям!</p>
       
       <div class="gift-item">
-        <img src="https://i.ibb.co/6802Z1Z/skull.png" alt="Skull">
+        <img id="skullImg" src="" alt="Skull">
         <div style="font-weight:bold;">Череп</div>
         <div class="price">10 💰</div>
         <button id="buySkullBtn">Купить</button>
       </div>
 
       <div class="gift-item">
-        <img src="https://i.ibb.co/3s6gK0z/cat.png" alt="Cat">
+        <img id="catImg" src="" alt="Cat">
         <div style="font-weight:bold;">Котик</div>
         <div class="price">15 💰</div>
         <button id="buyCatBtn">Купить</button>
@@ -378,10 +378,18 @@
   const miksBadge = `<div class="t-badge" title="Miks">T</div>`;
   const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
 
+  // ВСТРОЕННЫЕ КАРТИНКИ (Base64)
+  const skullImgBase64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMzUiIGN5PSI0NSIgcj0iMTAiIGZpbGw9ImJsYWNrIi8+PGNpcmNsZSBjeD0iNjUiIGN5PSI0NSIgcj0iMTAiIGZpbGw9ImJsYWNrIi8+PHBvbHlsaW5lIHBvaW50cz0iNDUsNjUgNTUsNjUgNTAsNzUiIGZpbGw9ImJsYWNrIi8+PHBhdGggZD0iTTMwIDc1IEw3MCA3NSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSI2Ii8+PC9zdmc+";
+  const catImgBase64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMjAgODAgTDMwIDIwIEw1MCA0MCBMNzAgMjAgTDgwIDgwIFoiIGZpbGw9Im9yYW5nZSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNTAiIHI9IjUiIGZpbGw9ImJsYWNrIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSI1MCIgcj0iNSIgZmlsbD0iYmxhY2siLz48L3N2Zz4=";
+
   const gifts = {
-    'skull': { name: 'Череп', price: 10, img: 'https://i.ibb.co/6802Z1Z/skull.png' },
-    'cat': { name: 'Котик', price: 15, img: 'https://i.ibb.co/3s6gK0z/cat.png' }
+    'skull': { name: 'Череп', price: 10, img: skullImgBase64 },
+    'cat': { name: 'Котик', price: 15, img: catImgBase64 }
   };
+
+  // Устанавливаем картинки в маркетплейс сразу при загрузке
+  $('#skullImg').src = skullImgBase64;
+  $('#catImg').src = catImgBase64;
 
   $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
   $('#tabReg').onclick = () => { authMode = 'register'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; $('#authErr').textContent = ''; };
@@ -935,7 +943,6 @@
         <div class="gift-from">от @${giftData.from}</div>
         <div class="gift-transfer" data-gift="${giftId}">Передать</div>
       `;
-      // Обработчик кнопки "Передать"
       gDiv.querySelector('.gift-transfer').onclick = () => {
         giftToTransfer = giftId;
         $('#transferInput').value = '';
@@ -1037,13 +1044,12 @@
     
     const newCoins = (myData.coins || 0) - gift.price;
     let myGifts = myData.gifts || {};
-    myGifts[giftId] = { from: me }; // Сохраняем кто подарил (сам себе)
+    myGifts[giftId] = { from: me };
     
     await update(myRef, { coins: newCoins, gifts: myGifts });
     $('#marketErr').textContent = 'Подарок успешно куплен!';
     setTimeout(() => $('#marketErr').textContent = '', 2000);
     
-    // Обновляем профиль, если он открыт
     if ($('#profileModal').style.display === 'flex') {
       renderMyGifts(myGifts);
     }
@@ -1071,11 +1077,9 @@
     const myData = mySnap.val();
     const targetData = targetSnap.val();
 
-    // Удаляем у себя
     let myGifts = myData.gifts || {};
     delete myGifts[giftToTransfer];
     
-    // Добавляем получателю
     let targetGifts = targetData.gifts || {};
     targetGifts[giftToTransfer] = { from: me };
 
@@ -1085,7 +1089,6 @@
     $('#transferModal').style.display = 'none';
     alert(`Подарок успешно передан @${target}!`);
     
-    // Обновляем профиль, если открыт
     if ($('#profileModal').style.display === 'flex') {
       renderMyGifts(myGifts);
     }
@@ -1106,7 +1109,6 @@
     $('#viewName').innerHTML = `${displayName} ${badge}`;
     $('#viewUsername').textContent = '@' + peer;
 
-    // Показываем подарки собеседника
     const giftsContainer = $('#viewGiftsContainer');
     giftsContainer.innerHTML = '';
     if (data.gifts && Object.keys(data.gifts).length > 0) {
@@ -1147,4 +1149,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-  </html>
+          </html>
