@@ -37,7 +37,7 @@
     background: #475569; display: flex; align-items: center; justify-content: center;
     font-weight: 700; font-size: 15px; overflow: hidden; }
   .me-avatar img, .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
-  .me-name { font-weight: 600; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .me-name { font-weight: 600; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
   .icon-btn { background: transparent; border: none; color: #94a3b8; font-size: 18px;
     padding: 6px; border-radius: 8px; cursor: pointer; }
   .icon-btn:hover { background: #334155; color: #e2e8f0; }
@@ -51,7 +51,7 @@
   .avatar-sm { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: #475569;
     display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; overflow: hidden; }
   .list-item .info { flex: 1; min-width: 0; }
-  .list-item .info b { display: block; font-size: 14px; }
+  .list-item .info b { display: flex; align-items: center; gap: 4px; font-size: 14px; }
   .list-item .info span { display: block; font-size: 12px; color: #94a3b8;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .empty-hint { padding: 20px 14px; color: #94a3b8; font-size: 13px; text-align: center; }
@@ -62,7 +62,7 @@
     display: flex; align-items: center; gap: 10px; }
   .chat-head-info { cursor: pointer; flex: 1; }
   .chat-head-info:hover h2 { color: #6366f1; }
-  .chat-head h2 { font-size: 15px; font-weight: 600; transition: color .2s; }
+  .chat-head h2 { font-size: 15px; font-weight: 600; transition: color .2s; display: flex; align-items: center; gap: 6px; }
   .chat-head small { color: #94a3b8; font-size: 12px; }
   .back-btn { display: none; }
   #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column;
@@ -114,8 +114,12 @@
   .profile-avatar-big .overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5);
     display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; font-size: 24px; }
   .profile-avatar-big:hover .overlay { opacity: 1; }
-  .profile-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .profile-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .profile-username { color: #6366f1; font-size: 14px; margin-bottom: 20px; }
+
+  /* Badge */
+  .badge-red { color: #ef4444; font-size: 14px; margin-left: 2px; }
+  .badge-red-big { color: #ef4444; font-size: 20px; margin-left: 4px; }
 
   @media (max-width: 700px) {
     .sidebar { width: 100%; }
@@ -231,6 +235,21 @@ const attachBtn = $('attachBtn'), fileInput = $('fileInput');
 
 let authMode = 'login';
 
+/* ===================== СПЕЦИАЛЬНАЯ АВАТАРКА И ГАЛОЧКА ===================== */
+const COLA_USERNAME = 'cola';
+const COLA_AVATAR_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23ef4444"/><path d="M35 25 Q50 15 65 25 L65 35 Q50 25 35 35 Z" fill="%23ffffff"/><rect x="40" y="35" width="20" height="40" rx="4" fill="%23ffffff"/><text x="50" y="62" font-family="Arial" font-size="14" font-weight="bold" fill="%23ef4444" text-anchor="middle">COLA</text></svg>`;
+
+function isAdmin(user) {
+  return user && user.username && user.username.toLowerCase() === COLA_USERNAME;
+}
+
+function getVerifiedBadge(user, isBig = false) {
+  if (isAdmin(user)) {
+    return `<span class="${isBig ? 'badge-red-big' : 'badge-red'}" title="Администратор">✔</span>`;
+  }
+  return '';
+}
+
 /* ===================== HELPERS ===================== */
 function getInitials(u) {
   if (u.firstName) return (u.firstName[0] + (u.lastName ? u.lastName[0] : '')).toUpperCase();
@@ -254,6 +273,14 @@ modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) clo
 
 function renderAvatar(container, user) {
   container.innerHTML = '';
+  // Если это админ (cola), ставим ему мультяшную колу
+  if (isAdmin(user) && !user.photoURL) {
+    const img = document.createElement('img');
+    img.src = COLA_AVATAR_SVG;
+    container.appendChild(img);
+    return;
+  }
+  
   if (user.photoURL) {
     const img = document.createElement('img');
     img.src = user.photoURL;
@@ -263,7 +290,7 @@ function renderAvatar(container, user) {
   }
 }
 
-// Сжатие картинок (чтобы не превышать лимит Firestore в 1MB на документ)
+// Сжатие картинок
 function resizeImage(file, maxSize = 600) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -366,7 +393,7 @@ auth.onAuthStateChanged(async user => {
 });
 
 function updateMyUI() {
-  meName.textContent = getDisplayName(state.me);
+  meName.innerHTML = getDisplayName(state.me) + getVerifiedBadge(state.me);
   renderAvatar(meAvatar, state.me);
 }
 
@@ -375,7 +402,7 @@ function openProfileView(user, isMe) {
   modalContent.innerHTML = `
     <div class="profile-view">
       <div class="profile-avatar-big" id="pvAvatar"></div>
-      <div class="profile-name">${escapeHtml(getDisplayName(user))}</div>
+      <div class="profile-name">${escapeHtml(getDisplayName(user))} ${getVerifiedBadge(user, true)}</div>
       <div class="profile-username">@${escapeHtml(user.username)}</div>
       ${isMe ? `<button class="btn-primary" id="editProfileBtn">Редактировать профиль</button>` : ''}
       <button class="btn-secondary" onclick="closeModal()">Закрыть</button>
@@ -413,7 +440,7 @@ function openEditProfile() {
     const file = e.target.files[0];
     if (!file) return;
     $('epErr').textContent = 'Сжатие...';
-    newAvatarBase64 = await resizeImage(file, 200); // 200px хватит для аватарки
+    newAvatarBase64 = await resizeImage(file, 200);
     epAvatar.innerHTML = `<img src="${newAvatarBase64}"><div class="overlay">📷</div>`;
     $('epErr').textContent = '';
   });
@@ -529,7 +556,7 @@ function renderChatList(chats) {
     el.innerHTML = `
       <div class="avatar-sm"></div>
       <div class="info">
-        <b>${escapeHtml(getDisplayName(peer))}</b>
+        <b>${escapeHtml(getDisplayName(peer))} ${getVerifiedBadge(peer)}</b>
         <span>${escapeHtml(c.lastMessage || 'Начать переписку')}</span>
       </div>`;
     el.addEventListener('click', () => openChat(peer));
@@ -561,10 +588,11 @@ searchInput.addEventListener('input', () => {
 
 /* ===================== OPEN CHAT ===================== */
 async function openChat(peer) {
-  if (state.peer && state.peer.uid === peer.uid) return;
+  // УБРАНА проверка, которая мешала открывать чат повторно
   state.peer = peer;
   document.body.classList.add('chat-open');
-  chatTitle.textContent = getDisplayName(peer);
+  
+  chatTitle.innerHTML = getDisplayName(peer) + getVerifiedBadge(peer);
   chatSub.textContent = '@' + peer.username;
   placeholder.classList.add('hidden');
   composer.classList.remove('hidden');
@@ -582,7 +610,11 @@ async function openChat(peer) {
     });
 }
 
-backBtn.addEventListener('click', () => document.body.classList.remove('chat-open'));
+backBtn.addEventListener('click', () => {
+  // При выходе в меню сбрасываем текущего собеседника, чтобы потом можно было зайти снова
+  state.peer = null;
+  document.body.classList.remove('chat-open');
+});
 
 /* ===================== SEND MSG ===================== */
 async function sendMsgToDb(dataObj, lastMsgText) {
@@ -683,4 +715,4 @@ function renderMessage(m, isMe) {
 }
 </script>
 </body>
-     </html>
+ </html>
