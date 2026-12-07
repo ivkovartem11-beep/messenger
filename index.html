@@ -141,6 +141,12 @@
   .coin-price { font-size: 14px; color: var(--text-muted); }
   .coin-item button { background: var(--accent); margin: 0; width: auto; padding: 8px 16px; }
 
+  /* ПРОСМОТР КАНАЛА */
+  .view-channel-card { text-align: center; }
+  .view-channel-name { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
+  .view-channel-username { color: var(--text-muted); font-size: 16px; margin-bottom: 10px; }
+  .view-channel-stats { color: var(--accent-hover); font-size: 14px; margin-bottom: 20px; }
+
   #callModal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: 1000; flex-direction: column; }
   #callVideos { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
   #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
@@ -340,6 +346,18 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА НАСТРОЕК КАНАЛА -->
+  <div id="viewChannelModal" class="modal">
+    <div class="modal-card view-channel-card">
+      <div class="view-channel-name" id="vcName"></div>
+      <div class="view-channel-username" id="vcUsername"></div>
+      <div class="view-channel-stats" id="vcStats"></div>
+      
+      <button id="closeViewChannelBtn" style="background:var(--bg-header); margin-top:0;">Закрыть</button>
+      <button id="deleteChannelBtn" style="background: var(--danger); display:none;">Удалить канал</button>
+    </div>
+  </div>
+
   <div id="createChatModal" class="modal">
     <div class="modal-card">
       <h2 style="text-align:center; font-size:20px;">Новый чат</h2>
@@ -380,8 +398,6 @@
       <button class="accept-btn" id="acceptCallBtn">✓</button>
     </div>
   </div>
-
-  <div id="notification" class="notification"></div>
 
 </div>
 
@@ -462,23 +478,10 @@
     }
   };
 
-  // Функция уведомлений
-  function showNotification(title, body) {
-    if (!("Notification" in window)) return;
-    if (Notification.permission === "granted") {
-      new Notification(title, { body: body });
-    }
-  }
-
   function enterApp(username) {
     me = username;
     $('#auth').style.display = 'none';
     $('#app').style.display = 'grid';
-    
-    // Запрос разрешения на уведомления
-    if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
-      Notification.requestPermission();
-    }
     
     onValue(ref(db, 'users'), (snapshot) => {
       usersMap.clear();
@@ -525,7 +528,6 @@
         unreadCounts[chatId] = (unreadCounts[chatId] || 0) + 1;
         renderChats();
         
-        // Показываем уведомление, если вкладка неактивна или мы в другом чате
         if (document.hidden || peer !== chatId) {
           let senderName = m.from;
           if (m.isGroup) {
@@ -613,19 +615,14 @@
     box.querySelectorAll('.user').forEach(el => { el.onclick = () => openChat(el.dataset.id, el.dataset.type); });
   }
 
-  // ПОИСК ЛЮДЕЙ И КАНАЛОВ
   $('#searchBtn').onclick = async () => {
     let query = $('#searchInput').value.trim().toLowerCase();
     if (!query) return;
     if (query.startsWith('@')) query = query.substring(1);
-    
     if (query === me) return alert('Это ваш юзернейм');
     
-    // Ищем канал
     let foundGroupId = null;
-    groupsMap.forEach((g, id) => {
-      if (g.username === query) foundGroupId = id;
-    });
+    groupsMap.forEach((g, id) => { if (g.username === query) foundGroupId = id; });
 
     if (foundGroupId) {
       const g = groupsMap.get(foundGroupId);
@@ -635,9 +632,11 @@
         if(confirm(`Найдено: ${g.title}. Подписаться?`)) {
           const newChats = [...myChats, foundGroupId];
           const currentSubs = g.subscribers || [];
-          const newSubs = [...currentSubs, me];
+          if (!currentSubs.includes(me)) {
+            const newSubs = [...currentSubs, me];
+            await update(ref(db, 'groups/' + foundGroupId), { subscribers: newSubs });
+          }
           await update(ref(db, 'users/' + me), { chats: newChats });
-          await update(ref(db, 'groups/' + foundGroupId), { subscribers: newSubs });
           openChat(foundGroupId, g.type);
         }
       }
@@ -645,7 +644,6 @@
       return;
     }
 
-    // Ищем человека
     if (usersMap.has(query)) {
       if (myContacts.includes(query)) { openChat(query, 'user'); $('#searchInput').value = ''; return; }
       const newContacts = [...myContacts, query];
@@ -668,7 +666,6 @@
     if (!title) return $('#chatErr').textContent = 'Введите название';
     if (!username) return $('#chatErr').textContent = 'Введите ссылку (username)';
     
-    // Проверяем, свободен ли юзернейм канала
     let isTaken = false;
     groupsMap.forEach(g => { if (g.username === username) isTaken = true; });
     if (isTaken) return $('#chatErr').textContent = 'Эта ссылка уже занята';
@@ -818,6 +815,7 @@
     $('#msgInput').value = '';
   };
 
+  // Обработка медиа
   $('#attachBtn').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -1249,42 +1247,74 @@
 
   // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ ---
   $('#chatHeader').onclick = () => {
-    if (!peer || peerType !== 'user') return;
-    const data = usersMap.get(peer);
-    if (!data) return;
-    
-    const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
-    let badge = '';
-    if (peer === TARGET_MIKS && data.verified) badge = miksBadge;
-    if (peer === TARGET_RAZRAB && data.verified) badge = verifiedSVG;
-    
-    $('#viewAvatarPreview').innerHTML = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
-    $('#viewName').innerHTML = `${displayName} ${badge}`;
-    $('#viewUsername').textContent = '@' + peer;
+    if (!peer) return;
 
-    const giftsContainer = $('#viewGiftsContainer');
-    giftsContainer.innerHTML = '';
-    if (data.gifts && Object.keys(data.gifts).length > 0) {
-      for (const [giftId, giftData] of Object.entries(data.gifts)) {
-        const giftInfo = gifts[giftId];
-        if (!giftInfo) continue;
-        
-        const gDiv = document.createElement('div');
-        gDiv.className = 'gift-card';
-        gDiv.innerHTML = `
-          <img src="${giftInfo.img}">
-          <div class="gift-from">от @${giftData.from}</div>
-        `;
-        giftsContainer.appendChild(gDiv);
+    if (peerType === 'user') {
+      const data = usersMap.get(peer);
+      if (!data) return;
+      
+      const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
+      let badge = '';
+      if (peer === TARGET_MIKS && data.verified) badge = miksBadge;
+      if (peer === TARGET_RAZRAB && data.verified) badge = verifiedSVG;
+      
+      $('#viewAvatarPreview').innerHTML = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#7d8e9f">${displayName[0].toUpperCase()}</div>`;
+      $('#viewName').innerHTML = `${displayName} ${badge}`;
+      $('#viewUsername').textContent = '@' + peer;
+
+      const giftsContainer = $('#viewGiftsContainer');
+      giftsContainer.innerHTML = '';
+      if (data.gifts && Object.keys(data.gifts).length > 0) {
+        for (const [giftId, giftData] of Object.entries(data.gifts)) {
+          const giftInfo = gifts[giftId];
+          if (!giftInfo) continue;
+          
+          const gDiv = document.createElement('div');
+          gDiv.className = 'gift-card';
+          gDiv.innerHTML = `
+            <img src="${giftInfo.img}">
+            <div class="gift-from">от @${giftData.from}</div>
+          `;
+          giftsContainer.appendChild(gDiv);
+        }
+      } else {
+        giftsContainer.innerHTML = '<div style="color:var(--text-muted); font-size:14px; width:100%; text-align:center;">Пока нет подарков</div>';
       }
+      
+      $('#viewProfileModal').style.display = 'flex';
     } else {
-      giftsContainer.innerHTML = '<div style="color:var(--text-muted); font-size:14px; width:100%; text-align:center;">Пока нет подарков</div>';
+      const g = groupsMap.get(peer);
+      if (!g) return;
+      
+      $('#vcName').textContent = g.title;
+      $('#vcUsername').textContent = '@' + g.username;
+      const subsCount = g.subscribers ? g.subscribers.length : 0;
+      $('#vcStats').textContent = g.type === 'channel' ? `${subsCount} подписчиков` : `${subsCount} участников`;
+      
+      if (g.owner === me) {
+        $('#deleteChannelBtn').style.display = 'block';
+      } else {
+        $('#deleteChannelBtn').style.display = 'none';
+      }
+      
+      $('#viewChannelModal').style.display = 'flex';
     }
-    
-    $('#viewProfileModal').style.display = 'flex';
   };
 
   $('#closeViewProfileBtn').onclick = () => $('#viewProfileModal').style.display = 'none';
+  $('#closeViewChannelBtn').onclick = () => $('#viewChannelModal').style.display = 'none';
+
+  $('#deleteChannelBtn').onclick = async () => {
+    if (!peer) return;
+    if (confirm('Вы уверены, что хотите удалить этот канал/группу? Это действие нельзя отменить.')) {
+      await remove(ref(db, 'groups/' + peer));
+      const newChats = myChats.filter(c => c !== peer);
+      await update(ref(db, 'users/' + me), { chats: newChats });
+      
+      $('#viewChannelModal').style.display = 'none';
+      $('#backBtn').click();
+    }
+  };
 
   $('#deleteContactBtn').onclick = async () => {
     if (!peer) return;
@@ -1302,4 +1332,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-          </html>
+  </html>
