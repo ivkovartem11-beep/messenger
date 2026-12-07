@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Firebase Messenger</title>
+<title>Messenger</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -66,7 +66,6 @@
   .chat-head small { color: #94a3b8; font-size: 12px; }
   .back-btn { display: none; }
   
-  /* Chat Actions (Call buttons) */
   .chat-actions { display: flex; gap: 8px; }
   .chat-actions button { background: transparent; border: none; color: #6366f1; font-size: 20px; cursor: pointer; padding: 4px; }
   .chat-actions button:hover { color: #4f46e5; }
@@ -79,10 +78,8 @@
   .msg.other { align-self: flex-start; background: #334155; border-bottom-left-radius: 4px; }
   .msg .time { display: block; font-size: 10px; opacity: .65; margin-top: 3px; text-align: right; }
   
-  /* Медиа в сообщениях */
   .msg audio, .msg video { max-width: 240px; width: 100%; margin-top: 2px; border-radius: 8px; }
   .msg img { max-width: 240px; border-radius: 8px; margin-top: 2px; display: block; }
-  /* Видеокружок */
   .video-circle { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 3px solid #6366f1; }
   .msg.me .video-circle { border-color: #fff; }
 
@@ -131,7 +128,6 @@
   .profile-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .profile-username { color: #6366f1; font-size: 14px; margin-bottom: 20px; }
 
-  /* Красивая галочка в кружке */
   .verified-badge {
     display: inline-flex; align-items: center; justify-content: center;
     background: #ef4444; color: #fff; border-radius: 50%;
@@ -296,7 +292,7 @@ const state = {
   
   // Звонки
   pc: null, localStream: null, callDocId: null, callUnsub: null,
-  isCaller: false, callType: null,
+  isCaller: false, callType: null, incomingCallUnsub: null,
   
   // Видеокружок
   circleRecorder: null, circleChunks: [], circleInterval: null, circleTime: 0
@@ -320,18 +316,13 @@ let authMode = 'login';
 
 /* ===================== СПЕЦИАЛЬНАЯ АВАТАРКА И ГАЛОЧКА ===================== */
 const COLA_USERNAME = 'cola';
-// Рисуем банку колы через SVG в Base64
 const COLA_AVATAR_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23ef4444"/><path d="M35 25 Q50 15 65 25 L65 35 Q50 25 35 35 Z" fill="%23ffffff"/><rect x="40" y="35" width="20" height="40" rx="4" fill="%23ffffff"/><text x="50" y="62" font-family="Arial" font-size="14" font-weight="bold" fill="%23ef4444" text-anchor="middle">COLA</text></svg>`;
 
 function isAdmin(user) {
   return user && user.username && user.username.toLowerCase() === COLA_USERNAME;
 }
-
-// Красивая галочка в кружке
 function getVerifiedBadge(user, isBig = false) {
-  if (isAdmin(user)) {
-    return `<span class="verified-badge ${isBig ? 'big' : ''}" title="Администратор">✔</span>`;
-  }
+  if (isAdmin(user)) return `<span class="verified-badge ${isBig ? 'big' : ''}" title="Администратор">✔</span>`;
   return '';
 }
 
@@ -342,7 +333,7 @@ function getInitials(u) {
 }
 function getDisplayName(u) {
   if (u.firstName) return `${u.firstName} ${u.lastName || ''}`.trim();
-  return u.username;
+  return u.username || 'Пользователь';
 }
 function fmtTime(ts) {
   if (!ts) return '';
@@ -350,7 +341,7 @@ function fmtTime(ts) {
   return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
 function escapeHtml(s = '') {
-  return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
 }
 function chatIdFor(a, b) { return [a, b].sort().join('_'); }
 function closeModal() { modalOverlay.classList.add('hidden'); modalContent.innerHTML = ''; }
@@ -358,14 +349,12 @@ modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) clo
 
 function renderAvatar(container, user) {
   container.innerHTML = '';
+  if (!user) return;
   if (isAdmin(user) && !user.photoURL) {
-    const img = document.createElement('img');
-    img.src = COLA_AVATAR_SVG;
-    container.appendChild(img); return;
+    const img = document.createElement('img'); img.src = COLA_AVATAR_SVG; container.appendChild(img); return;
   }
   if (user.photoURL) {
-    const img = document.createElement('img');
-    img.src = user.photoURL; container.appendChild(img);
+    const img = document.createElement('img'); img.src = user.photoURL; container.appendChild(img);
   } else {
     container.textContent = getInitials(user);
   }
@@ -441,6 +430,7 @@ async function doAuth() {
 logoutBtn.addEventListener('click', () => {
   if (state.unsubMessages) state.unsubMessages();
   if (state.unsubChats) state.unsubChats();
+  if (state.incomingCallUnsub) state.incomingCallUnsub();
   if (state.callUnsub) state.callUnsub();
   auth.signOut();
 });
@@ -580,8 +570,11 @@ function loadChats() {
         const data = doc.data();
         const peerId = data.participants.find(id => id !== state.me.uid);
         if (!peerId) continue;
+        
+        // Получаем данные собеседника
         const peerDoc = await db.collection('users').doc(peerId).get();
-        const pData = peerDoc.exists ? peerDoc.data() : {};
+        const pData = peerDoc.exists ? peerDoc.data() : { username: 'user', firstName: '', lastName: '', photoURL: '' };
+        
         chats.push({ 
           id: doc.id, peer: { 
             uid: peerId, username: pData.username || 'user', firstName: pData.firstName || '',
@@ -626,7 +619,7 @@ searchInput.addEventListener('input', () => {
       snap.forEach(doc => {
         if (doc.id !== state.me.uid) {
           const d = doc.data();
-          results.push({ uid: doc.id, username: d.username, firstName: d.firstName || '', lastName: d.lastName || '', photoURL: d.photoURL || '' });
+          results.push({ uid: doc.id, username: d.username || 'user', firstName: d.firstName || '', lastName: d.lastName || '', photoURL: d.photoURL || '' });
         }
       });
       renderChatList(results.map(u => ({ peer: u })));
@@ -643,7 +636,7 @@ async function openChat(peer) {
   chatSub.textContent = '@' + peer.username;
   placeholder.classList.add('hidden');
   composer.classList.remove('hidden');
-  $('chatActions').style.display = 'flex'; // Показываем кнопки звонков
+  $('chatActions').style.display = 'flex'; 
   messagesEl.innerHTML = '';
   msgInput.focus();
 
@@ -739,7 +732,7 @@ async function startCircleCamera() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
     $('circleVideo').srcObject = stream;
-    $('circleVideo').muted = true; // Чтобы не было эха
+    $('circleVideo').muted = true; 
   } catch (e) { alert('Нет доступа к камере: ' + e.message); closeCircleRecorder(); }
 }
 
@@ -755,33 +748,25 @@ $('cancelCircleBtn').addEventListener('click', closeCircleRecorder);
 
 $('recordCircleBtn').addEventListener('click', () => {
   if (state.circleRecorder && state.circleRecorder.state === 'recording') {
-    // Остановить запись
     state.circleRecorder.stop();
     clearInterval(state.circleInterval);
     $('recordCircleBtn').style.background = '#ef4444';
     $('sendCircleBtn').disabled = false;
   } else {
-    // Начать запись
     const stream = $('circleVideo').srcObject;
     if (!stream) return;
     state.circleChunks = [];
     state.circleRecorder = new MediaRecorder(stream);
     state.circleRecorder.ondataavailable = e => { if (e.data.size) state.circleChunks.push(e.data); };
-    state.circleRecorder.onstop = () => {
-      // Запись завершена, включаем звук для прослушивания
-      $('circleVideo').muted = false;
-    };
+    state.circleRecorder.onstop = () => { $('circleVideo').muted = false; };
     state.circleRecorder.start();
-    $('recordCircleBtn').style.background = '#475569'; // Меняем цвет кнопки
-    $('circleTime').value = 0;
+    $('recordCircleBtn').style.background = '#475569';
     
     state.circleTime = 0;
     state.circleInterval = setInterval(() => {
       state.circleTime++;
       $('circleTimer').textContent = `00:${state.circleTime.toString().padStart(2, '0')}`;
-      if (state.circleTime >= 15) { // Максимум 15 секунд
-        $('recordCircleBtn').click();
-      }
+      if (state.circleTime >= 15) $('recordCircleBtn').click();
     }, 1000);
   }
 });
@@ -789,7 +774,6 @@ $('recordCircleBtn').addEventListener('click', () => {
 $('sendCircleBtn').addEventListener('click', () => {
   if (!state.circleChunks.length) return;
   const blob = new Blob(state.circleChunks, { type: 'video/webm' });
-  // Проверка размера (примерно 1.5MB на 15 сек)
   if (blob.size > 1500000) return alert('Видео слишком большое для базы! Запиши поменьше.');
   
   const reader = new FileReader();
@@ -852,36 +836,50 @@ async function startCall(type) {
     await state.pc.setLocalDescription(offer);
     await callRef.update({ offer: { type: offer.type, sdp: offer.sdp } });
 
-    // Слушаем ответ
     const unsub = callRef.onSnapshot(async snap => {
       const data = snap.data();
       if (!data) return;
       if (data.status === 'ended') { endCall(); return; }
       
-      if (data.answer && state.pc.signalingState !== 'stable') {
-        await state.pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-        $('callStatus').textContent = 'Соединено';
-        unsub();
+      // Ждем, пока появится ответ и применим его ТОЛЬКО ОДИН РАЗ
+      if (data.answer && !state.pc.remoteDescription) {
+        try {
+          await state.pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+          $('callStatus').textContent = 'Соединено';
+        } catch (e) { console.error("Ошибка установки удаленного описания:", e); }
       }
     });
     state.callUnsub = unsub;
   } catch (e) { alert('Ошибка звонка: ' + e.message); endCall(); }
 }
 
+// Слушаем входящие звонки
 function listenIncomingCalls() {
-  // Слушаем новые звонки для нас
-  db.collection('calls').where('receiver', '==', state.me.uid).where('status', '==', 'calling')
+  if (state.incomingCallUnsub) state.incomingCallUnsub();
+  state.incomingCallUnsub = db.collection('calls')
+    .where('receiver', '==', state.me.uid)
+    .where('status', '==', 'calling')
     .onSnapshot(snap => {
       snap.docChanges().forEach(change => {
         if (change.type === 'added') {
           const data = change.doc.data();
+          // Если это наш же звонок (мы звоним), пропускаем
+          if (data.caller === state.me.uid) return;
+          
           const callId = change.doc.id;
-          // Показываем входящий
-          if (confirm(`Входящий ${data.type === 'video' ? 'видео' : 'аудио'} звонок! Принять?`)) {
+          
+          // Защита от спама диалогами
+          if (state.incomingPromptOpen) return;
+          state.incomingPromptOpen = true;
+          
+          const peerName = data.caller === state.peer?.uid ? getDisplayName(state.peer) : "Собеседник";
+          
+          if (confirm(`Входящий ${data.type === 'video' ? 'видео' : 'аудио'} звонок от ${peerName}! Принять?`)) {
             answerCall(callId, data);
           } else {
             db.collection('calls').doc(callId).update({ status: 'ended' });
           }
+          state.incomingPromptOpen = false;
         }
       });
     });
@@ -890,8 +888,10 @@ function listenIncomingCalls() {
 async function answerCall(callId, data) {
   state.isCaller = false; state.callType = data.type; state.callDocId = callId;
   
+  // Загружаем данные звонящего
   const peerDoc = await db.collection('users').doc(data.caller).get();
-  state.peer = { uid: data.caller, ...peerDoc.data() };
+  const pData = peerDoc.exists ? peerDoc.data() : { username: 'user', firstName: '', lastName: '', photoURL: '' };
+  state.peer = { uid: data.caller, ...pData };
 
   showCallUI(data.type, state.peer);
   $('callStatus').textContent = 'Соединение...';
@@ -904,12 +904,25 @@ async function answerCall(callId, data) {
     setupPeerConnection();
 
     const callRef = db.collection('calls').doc(callId);
-    await state.pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-    const answer = await state.pc.createAnswer();
-    await state.pc.setLocalDescription(answer);
     
-    await callRef.update({ answer: { type: answer.type, sdp: answer.sdp }, status: 'connected' });
-    $('callStatus').textContent = 'Соединено';
+    // Ждем, пока звонящий сгенерирует offer (защита от null)
+    const unsub = callRef.onSnapshot(async snap => {
+      const d = snap.data();
+      if (!d) return;
+      if (d.status === 'ended') { endCall(); return; }
+      
+      if (d.offer && !state.pc.remoteDescription) {
+        try {
+          await state.pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+          const answer = await state.pc.createAnswer();
+          await state.pc.setLocalDescription(answer);
+          await callRef.update({ answer: { type: answer.type, sdp: answer.sdp }, status: 'connected' });
+          $('callStatus').textContent = 'Соединено';
+          unsub();
+        } catch (e) { console.error("Ошибка ответа:", e); }
+      }
+    });
+    state.callUnsub = unsub;
   } catch (e) { alert('Ошибка: ' + e.message); endCall(); }
 }
 
@@ -920,28 +933,27 @@ function setupPeerConnection() {
 
   state.pc.ontrack = (event) => {
     if (state.callType === 'video') $('remoteVideo').srcObject = event.streams[0];
-    else $('callStatus').textContent = 'Соединено'; // Для аудио просто статус
+    else $('callStatus').textContent = 'Соединено'; 
   };
 
-  // Обмен ICE-кандидатами через Firestore (упрощенно)
   state.pc.onicecandidate = async (event) => {
-    if (event.candidate) {
+    if (event.candidate && state.callDocId) {
       await db.collection('calls').doc(state.callDocId).collection('candidates').add({
-        from: state.me.uid,
-        candidate: event.candidate.toJSON()
+        from: state.me.uid, candidate: event.candidate.toJSON()
       });
     }
   };
 
-  // Слушаем кандидатов от собеседника
-  db.collection('calls').doc(state.callDocId).collection('candidates')
-    .where('from', '==', state.peer.uid).onSnapshot(snap => {
-      snap.docChanges().forEach(change => {
-        if (change.type === 'added') {
-          state.pc.addIceCandidate(new RTCIceCandidate(change.doc.data().candidate)).catch(e=>{});
-        }
+  if (state.callDocId) {
+    db.collection('calls').doc(state.callDocId).collection('candidates')
+      .where('from', '==', state.peer.uid).onSnapshot(snap => {
+        snap.docChanges().forEach(change => {
+          if (change.type === 'added') {
+            state.pc.addIceCandidate(new RTCIceCandidate(change.doc.data().candidate)).catch(e=>{});
+          }
+        });
       });
-    });
+  }
 }
 
 $('endCallBtn').addEventListener('click', endCall);
