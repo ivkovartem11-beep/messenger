@@ -22,7 +22,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg-main); color: var(--text-main); height: 100vh; height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
   
-  /* Авторизация */
   .auth-card { background: var(--bg-panel); border-radius: 16px; padding: 30px 24px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); position: relative; }
   .auth-card h1 { font-size: 28px; font-weight: bold; text-align: center; letter-spacing: 3px; color: var(--accent); }
   .tabs { display: flex; background: var(--bg-main); border-radius: 12px; padding: 4px; }
@@ -33,7 +32,6 @@
   .auth-card button[type=submit] { padding: 14px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font-size: 16px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 4px; }
   #authErr { color: #ef5350; font-size: 14px; min-height: 20px; text-align: center; }
   
-  /* Приложение */
   #app { display: none; grid-template-columns: 320px 1fr; height: 100vh; height: 100dvh; width: 100%; position: relative; }
   aside { background: var(--bg-panel); border-right: 1px solid var(--bg-main); display: flex; flex-direction: column; overflow: hidden; width: 100%; }
   
@@ -72,12 +70,11 @@
   main { display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; width: 100%; }
   #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; gap: 10px; }
   
-  /* Шапка чата */
   .chat-header-top { display: flex; align-items: center; gap: 12px; width: 100%; }
   .header-info { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; }
   .chat-header-top .user-avatar { width: 40px; height: 40px; font-size: 16px; }
 
-  /* Большая кнопка профиля под шапкой */
+  /* Кнопка профиля */
   #viewPeerProfileBtn { background: rgba(46, 166, 255, 0.15); border: 1px solid var(--accent); color: var(--accent); width: 100%; padding: 10px; border-radius: 10px; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; gap: 8px; }
   #viewPeerProfileBtn:hover { background: var(--accent); color: white; }
 
@@ -100,7 +97,6 @@
   .msg-actions { font-size: 12px; color: var(--text-muted); margin-top: 4px; cursor: pointer; display: flex; gap: 10px; }
   .msg-actions span:hover { color: #ef5350; }
 
-  /* Значки */
   .t-badge { width: 18px; height: 18px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; flex-shrink: 0; border: 1px solid #333; }
   .verified-badge { width: 16px; height: 16px; fill: var(--accent); flex-shrink: 0; }
 
@@ -112,7 +108,6 @@
   
   #backBtn { background: none; border: none; color: var(--accent); font-size: 28px; cursor: pointer; margin-right: 8px; display: none; padding: 0 10px; }
 
-  /* Модальные окна */
   .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
   .modal-card { background: var(--bg-panel); padding: 28px 20px; border-radius: 16px; width: 95%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; position: relative; max-height: 90vh; overflow-y: auto; }
   
@@ -417,7 +412,6 @@
   $('#skullImg').src = skullImgBase64;
   $('#catImg').src = catImgBase64;
 
-  // АВТОРИЗАЦИЯ
   $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
   $('#tabReg').onclick = () => { authMode = 'register'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; $('#authErr').textContent = ''; };
 
@@ -492,7 +486,6 @@
         currentChatMessages.push(m);
         appendMessage(m);
       } else if (m.from !== me) {
-        // Добавляем чат в список, даже если его нет в контактах
         const chatId = m.isGroup ? m.to : m.from;
         if (!m.isGroup && !myContacts.includes(chatId)) {
             myContacts.push(chatId);
@@ -1031,7 +1024,7 @@
     const myData = snap.val();
     
     if ((myData.coins || 0) < gift.price) {
-      return $('#marketErr').textContent = 'Недостаточно монет!';
+      return alert('Недостаточно монет!');
     }
     
     const newCoins = (myData.coins || 0) - gift.price;
@@ -1215,7 +1208,6 @@
     if (!profileToGift) return;
     $('#viewProfileModal').style.display = 'none';
     
-    // Показываем выбор
     if (confirm("Подарить Череп (10 монет)? Нажмите ОК. Или Отмена, чтобы подарить Котика (15 монет).")) {
         buyGift('skull', profileToGift);
     } else {
@@ -1227,4 +1219,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-        </html>
+  </html>
