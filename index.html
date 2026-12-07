@@ -815,7 +815,6 @@
     $('#msgInput').value = '';
   };
 
-  // Обработка медиа
   $('#attachBtn').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -1245,7 +1244,7 @@
     }
   };
 
-  // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ ---
+  // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ И КАНАЛА ---
   $('#chatHeader').onclick = () => {
     if (!peer) return;
 
@@ -1332,4 +1331,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-  </html>
+          </html>
