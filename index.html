@@ -70,11 +70,15 @@
   .unread-badge { background: var(--accent); color: white; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; display: flex; align-items: center; justify-content: center; min-width: 22px; }
   
   main { display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; width: 100%; }
-  #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-  #chatHeader .user-avatar { width: 38px; height: 38px; font-size: 16px; }
+  #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; gap: 10px; }
   
-  .header-info { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; cursor: pointer; }
-  #viewPeerProfileBtn { background: rgba(46, 166, 255, 0.2); border: none; color: var(--accent); width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: auto; }
+  /* Шапка чата */
+  .chat-header-top { display: flex; align-items: center; gap: 12px; width: 100%; }
+  .header-info { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; }
+  .chat-header-top .user-avatar { width: 40px; height: 40px; font-size: 16px; }
+
+  /* Большая кнопка профиля под шапкой */
+  #viewPeerProfileBtn { background: rgba(46, 166, 255, 0.15); border: 1px solid var(--accent); color: var(--accent); width: 100%; padding: 10px; border-radius: 10px; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; gap: 8px; }
   #viewPeerProfileBtn:hover { background: var(--accent); color: white; }
 
   #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -191,11 +195,13 @@
   
   <main>
     <header id="chatHeader">
-      <button id="backBtn">←</button>
-      <div class="header-info" id="openPeerProfileViaHeader">
-        <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px;"></div>
+      <div class="chat-header-top">
+        <button id="backBtn">←</button>
+        <div class="header-info">
+          <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px;"></div>
+        </div>
       </div>
-      <button id="viewPeerProfileBtn" title="Профиль">👤</button>
+      <button id="viewPeerProfileBtn">👤 Открыть профиль</button>
     </header>
     <div id="messages"></div>
     <form id="msgForm">
@@ -1132,7 +1138,7 @@
   };
 
   // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ ---
-  function openPeerProfile() {
+  $('#viewPeerProfileBtn').onclick = () => {
     if (!peer) return;
 
     if (peerType === 'user') {
@@ -1188,10 +1194,7 @@
       
       $('#viewChannelModal').style.display = 'flex';
     }
-  }
-
-  $('#viewPeerProfileBtn').onclick = openPeerProfile;
-  $('#openPeerProfileViaHeader').onclick = openPeerProfile;
+  };
 
   $('#closeViewProfileBtn').onclick = () => $('#viewProfileModal').style.display = 'none';
   $('#closeViewChannelBtn').onclick = () => $('#viewChannelModal').style.display = 'none';
@@ -1212,13 +1215,16 @@
     if (!profileToGift) return;
     $('#viewProfileModal').style.display = 'none';
     
-    const choice = prompt("Какой подарок подарить? Напишите '1' (Череп - 10 монет) или '2' (Котик - 15 монет)");
-    if (choice === '1') buyGift('skull', profileToGift);
-    else if (choice === '2') buyGift('cat', profileToGift);
+    // Показываем выбор
+    if (confirm("Подарить Череп (10 монет)? Нажмите ОК. Или Отмена, чтобы подарить Котика (15 монет).")) {
+        buyGift('skull', profileToGift);
+    } else {
+        buyGift('cat', profileToGift);
+    }
   };
 
   const savedMe = localStorage.getItem('me');
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-                                                                                                         </html>
+        </html>
