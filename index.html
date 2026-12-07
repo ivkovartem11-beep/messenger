@@ -60,9 +60,12 @@
   .msg .time { display: block; font-size: 10px; opacity: .65; margin-top: 3px; text-align: right; }
   .msg .delete-btn { display: none; position: absolute; top: -8px; right: -8px; background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; align-items: center; justify-content: center; z-index: 10; }
   .msg.me:hover .delete-btn { display: flex; }
+  
+  /* Подарки в чате */
   .gift-msg { text-align: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 12px; border: 2px solid #10b981; margin: 5px 0; }
-  .gift-icon { font-size: 48px; display: block; margin-bottom: 5px; }
+  .gift-icon { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto 5px; }
   .gift-text { font-size: 12px; color: #10b981; }
+
   .placeholder { flex: 1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 14px; text-align: center; padding: 20px; }
   .composer { padding: 12px; background: #1e293b; border-top: 1px solid #475569; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .composer input[type=text] { flex: 1; padding: 11px 16px; border: none; border-radius: 22px; background: #0f172a; color: #e2e8f0; font-size: 14px; outline: none; min-width: 100px; }
@@ -92,7 +95,7 @@
   .profile-coins { color: #fbbf24; font-size: 16px; font-weight: bold; margin-bottom: 20px; background: rgba(251,191,36,0.1); display: inline-block; padding: 4px 12px; border-radius: 20px; }
   .gifts-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
   .gift-badge { background: #334155; border-radius: 12px; padding: 10px; text-align: center; width: 100px; }
-  .gift-badge .gift-icon { font-size: 32px; display: block; margin-bottom: 5px; }
+  .gift-badge .gift-icon { width: 48px; height: 48px; object-fit: contain; margin-bottom: 5px; }
   .gift-badge .gift-from { font-size: 11px; color: #94a3b8; }
   .verified-badge { display: inline-flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; font-weight: bold; }
   .verified-badge.red { background: #ef4444; }
@@ -101,7 +104,7 @@
   /* Marketplace */
   .market-item { display: flex; align-items: center; justify-content: space-between; background: #334155; padding: 12px; border-radius: 10px; margin-bottom: 10px; }
   .market-item-info { display: flex; align-items: center; gap: 10px; }
-  .market-item-icon { font-size: 32px; }
+  .market-item-icon { width: 48px; height: 48px; object-fit: contain; }
   .market-item-price { color: #fbbf24; font-weight: bold; }
   .market-item button { background: #10b981; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
   .market-item button:hover { background: #059669; }
@@ -191,12 +194,13 @@ const modalOverlay = $('modalOverlay'), modalContent = $('modalContent');
 
 let authMode = 'login';
 
+// ИСПОЛЬЗУЕМ КАРТИНКИ ВМЕСТО ЭМОДЗИ
 const GIFTS = {
-  cat: { id: 'cat', name: 'Мультяшный кот', icon: '🐱', price: 10 },
+  cat: { id: 'cat', name: 'Мультяшный кот', icon: '🐱', price: 10 }, // Оставил эмодзи, если хочешь заменю
   skeleton: { id: 'skeleton', name: 'Мультяшный скелет', icon: '💀', price: 15 },
   heart: { id: 'heart', name: 'Сердечко', icon: '❤️', price: 20 },
-  cola: { id: 'cola', name: 'Мультяшная Кола', icon: '🥤', price: 350 },
-  pepsi: { id: 'pepsi', name: 'Мультяшная Пепси', icon: '🧊', price: 350 }
+  cola: { id: 'cola', name: 'Мультяшная Кола', icon: 'https://i.ibb.co/68033Z3/coca.png', price: 350 },
+  pepsi: { id: 'pepsi', name: 'Мультяшная Пепси', icon: 'https://i.ibb.co/3W1Y6sK/pepsi.png', price: 350 }
 };
 
 function getSvgAvatar(type) {
@@ -279,6 +283,7 @@ logoutBtn.addEventListener('click', () => {
   if (state.unsubMessages) state.unsubMessages(); if (state.unsubChats) state.unsubChats(); 
   if (state.unsubMyProfile) state.unsubMyProfile(); if (state.unsubPeerProfile) state.unsubPeerProfile();
   if (state.lastActiveInterval) clearInterval(state.lastActiveInterval);
+  localStorage.removeItem('lastChatPeerId');
   auth.signOut();
 });
 
@@ -336,7 +341,7 @@ function openProfileView(user, isMe) {
       giftsHtml = `<div class="gifts-container">
         ${u.gifts.map(g => `
           <div class="gift-badge">
-            <span class="gift-icon">${g.icon}</span>
+            ${g.icon.startsWith('http') ? `<img class="gift-icon" src="${g.icon}">` : `<span class="gift-icon" style="font-size:32px;">${g.icon}</span>`}
             <span class="gift-from">от @${escapeHtml(g.fromUsername)}</span>
           </div>
         `).join('')}
@@ -351,14 +356,23 @@ function openProfileView(user, isMe) {
         <div class="profile-name">${escapeHtml(getDisplayName(u))} ${getSpecialBadge(u, true)}</div>
         <div class="profile-username">@${escapeHtml(u.username)}</div>
         <div class="profile-coins">🪙 ${u.coins || 0} монет</div>
-        ${isMe ? `<button class="btn-primary" id="editProfileBtn">Редактировать профиль</button>` : ''}
+        ${isMe ? `
+          <button class="btn-primary" id="editProfileBtn">Редактировать профиль</button>
+          <button class="btn-primary" style="background:#10b981; margin-top:10px;" id="openMyMarketBtn">🛒 Купить подарок себе</button>
+        ` : ''}
         ${giftsHtml}
         <button class="btn-secondary" onclick="closeModal()" style="margin-top: 20px;">Закрыть</button>
       </div>
     `;
     modalOverlay.classList.remove('hidden');
     renderAvatar($('pvAvatar'), u);
-    if (isMe) $('editProfileBtn').addEventListener('click', openEditProfile);
+    if (isMe) {
+      $('editProfileBtn').addEventListener('click', openEditProfile);
+      $('openMyMarketBtn').addEventListener('click', () => {
+        closeModal();
+        openMarketplace(state.me);
+      });
+    }
   };
 
   renderProfile(user);
@@ -380,10 +394,9 @@ function openEditProfile() {
     <label>Фамилия</label><input type="text" id="epLastName" value="${escapeHtml(u.lastName)}" placeholder="Иванов">
     <label>Юзернейм</label>
     <input type="text" id="epUsername" value="${escapeHtml(u.username)}" placeholder="username">
-    <div class="err" id="epErr" style="min-height: 18px;"></div> <!-- Сюда будем выводить ошибку занятости -->
+    <div class="err" id="epErr" style="min-height: 18px;"></div>
     
     <button class="btn-primary" id="epSave">Сохранить</button>
-    <button class="btn-secondary" id="epPasswordBtn">Изменить пароль</button>
     <button class="btn-secondary" onclick="openProfileView(state.me, true)">Отмена</button>
   `;
 
@@ -400,13 +413,12 @@ function openEditProfile() {
     $('epErr').textContent = '';
   });
 
-  // Живая проверка юзернейма на занятость
   const epUsernameInput = $('epUsername');
   epUsernameInput.addEventListener('input', async () => {
     const val = epUsernameInput.value.trim().toLowerCase();
     const errEl = $('epErr');
     
-    if (val === u.username) { errEl.textContent = ''; return; } // Свой же ник
+    if (val === u.username) { errEl.textContent = ''; return; }
     if (val.length < 3) { errEl.textContent = 'Минимум 3 символа'; return; }
     
     errEl.textContent = 'Проверка...';
@@ -421,9 +433,7 @@ function openEditProfile() {
         errEl.textContent = 'Юзернейм свободен ✔';
         errEl.style.color = '#10b981';
       }
-    } catch (e) {
-      errEl.textContent = '';
-    }
+    } catch (e) { errEl.textContent = ''; }
   });
 
   $('epSave').addEventListener('click', async () => {
@@ -458,26 +468,25 @@ function openEditProfile() {
     } catch (e) { errEl.textContent = e.message; } 
     finally { $('epSave').disabled = false; $('epSave').textContent = 'Сохранить'; }
   });
-
-  $('epPasswordBtn').addEventListener('click', () => {
-    // ... (код смены пароля)
-  });
 }
 
 $('myProfileBtn').addEventListener('click', () => openProfileView(state.me, true));
 $('peerProfileBtn').addEventListener('click', () => { if (state.peer) openProfileView(state.peer, false); });
 
 /* ===================== МАГАЗИН ПОДАРКОВ ===================== */
-$('openMarketBtn').addEventListener('click', () => {
-  let html = `<h3>🛒 Маркетплейс подарков</h3>
-    <p style="font-size:13px; color:#94a3b8; margin-bottom:15px;">Выбери подарок для @${escapeHtml(state.peer.username)}</p>
+$('openMarketBtn').addEventListener('click', () => openMarketplace(state.peer));
+
+function openMarketplace(targetUser) {
+  let html = `<h3>🛒 Маркетплейс</h3>
+    <p style="font-size:13px; color:#94a3b8; margin-bottom:15px;">Выбери подарок для @${escapeHtml(targetUser.username)}</p>
     <div style="margin-bottom:15px; font-weight:bold; color:#fbbf24;">Ваш баланс: 🪙 ${state.me.coins || 0}</div>`;
 
   Object.values(GIFTS).forEach(gift => {
+    const iconHtml = gift.icon.startsWith('http') ? `<img class="market-item-icon" src="${gift.icon}">` : `<span class="market-item-icon" style="font-size:32px;">${gift.icon}</span>`;
     html += `
       <div class="market-item">
         <div class="market-item-info">
-          <span class="market-item-icon">${gift.icon}</span>
+          ${iconHtml}
           <div>
             <div style="font-weight:bold; font-size:14px;">${gift.name}</div>
             <div class="market-item-price">🪙 ${gift.price}</div>
@@ -491,11 +500,11 @@ $('openMarketBtn').addEventListener('click', () => {
   html += `<button class="btn-secondary" onclick="closeModal()">Отмена</button>`;
   modalContent.innerHTML = html;
   modalOverlay.classList.remove('hidden');
-});
+}
 
 async function buyGift(giftId) {
   const gift = GIFTS[giftId];
-  if (!gift || !state.peer) return;
+  if (!gift) return;
 
   if ((state.me.coins || 0) < gift.price) {
     alert('Недостаточно монет!');
@@ -515,13 +524,15 @@ async function buyGift(giftId) {
       fromUsername: state.me.username
     };
 
-    await db.collection('users').doc(state.peer.uid).update({
+    await db.collection('users').doc(state.peer ? state.peer.uid : state.me.uid).update({
       gifts: firebase.firestore.FieldValue.arrayUnion(giftData)
     });
 
-    await sendMsgToDb({ gift: giftData }, `🎁 Подарок: ${gift.name}`);
+    if (state.peer) {
+      await sendMsgToDb({ gift: giftData }, `🎁 Подарок: ${gift.name}`);
+    }
 
-    alert('Подарок успешно отправлен!');
+    alert('Подарок успешно куплен!');
     closeModal();
   } catch (e) {
     alert('Ошибка при покупке: ' + e.message);
@@ -572,6 +583,12 @@ function loadChats() {
       }
       chats.sort((a, b) => (b.updatedAt?.toMillis() || 0) - (a.updatedAt?.toMillis() || 0));
       renderChatList(chats);
+
+      const lastPeerId = localStorage.getItem('lastChatPeerId');
+      if (lastPeerId && !state.peer) {
+        const found = chats.find(c => c.peer.uid === lastPeerId);
+        if (found) openChat(found.peer);
+      }
     });
 }
 
@@ -618,6 +635,7 @@ searchInput.addEventListener('input', () => {
 /* ===================== OPEN CHAT ===================== */
 async function openChat(peer) {
   state.peer = peer;
+  localStorage.setItem('lastChatPeerId', peer.uid);
   document.body.classList.add('chat-open');
   chatTitle.innerHTML = getDisplayName(peer) + getSpecialBadge(peer);
   chatSub.textContent = getOnlineStatus(peer.lastActive);
@@ -642,6 +660,7 @@ async function openChat(peer) {
 
 backBtn.addEventListener('click', () => {
   state.peer = null;
+  localStorage.removeItem('lastChatPeerId');
   $('chatActions').style.display = 'none';
   document.body.classList.remove('chat-open');
 });
@@ -675,9 +694,10 @@ function renderMessage(msgId, m, isMe) {
   if (m.text) inner += escapeHtml(m.text);
   
   if (m.gift) {
+    const iconHtml = m.gift.icon.startsWith('http') ? `<img class="gift-icon" src="${m.gift.icon}">` : `<span class="gift-icon" style="font-size:48px;">${m.gift.icon}</span>`;
     inner += `
       <div class="gift-msg">
-        <span class="gift-icon">${m.gift.icon}</span>
+        ${iconHtml}
         <div class="gift-text">Подарок: ${m.gift.name}<br>от @${escapeHtml(m.gift.fromUsername)}</div>
       </div>
     `;
