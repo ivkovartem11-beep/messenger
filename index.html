@@ -543,7 +543,8 @@ function loadChats() {
           id: doc.id, 
           peer: { 
             uid: peerId, 
-            username: pData.username || 'unknown',
+            // Исправлено: если данных нет, пишем 'Пользователь'
+            username: pData.username || 'user', 
             firstName: pData.firstName || '',
             lastName: pData.lastName || '',
             photoURL: pData.photoURL || ''
@@ -553,7 +554,6 @@ function loadChats() {
         });
       }
       
-      // Сортируем по времени обновления (новые сверху)
       chats.sort((a, b) => {
         const tA = a.updatedAt ? a.updatedAt.toMillis() : 0;
         const tB = b.updatedAt ? b.updatedAt.toMillis() : 0;
@@ -670,7 +670,7 @@ composer.addEventListener('submit', async e => {
   try {
     await db.collection('chats').doc(cid).collection('messages').add(msgData);
     
-    // Обновляем документ чата
+    // ВАЖНО: при отправке сообщения мы обновляем чат, чтобы он появился у собеседника
     await db.collection('chats').doc(cid).set({
       participants: [state.me.uid, state.peer.uid],
       lastMessage: text,
