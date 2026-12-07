@@ -3,152 +3,85 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Messenger</title>
+<title>Firebase Messenger</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #0f172a; --panel: #1e293b; --panel2: #334155;
-    --line: #475569; --text: #e2e8f0; --muted: #94a3b8;
-    --accent: #6366f1; --accent2: #4f46e5; --danger: #ef4444;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); height: 100vh; overflow: hidden;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a; color: #e2e8f0; height: 100vh; overflow: hidden; }
   .hidden { display: none !important; }
-  button { cursor: pointer; font-family: inherit; }
-  input { font-family: inherit; }
 
-  /* ---------- AUTH ---------- */
-  #auth {
-    height: 100vh; display: flex; align-items: center; justify-content: center;
-    padding: 20px;
-  }
-  .auth-card {
-    width: 100%; max-width: 380px; background: var(--panel);
-    border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
-  }
+  /* Auth */
+  #auth { height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: #1e293b; border-radius: 16px;
+    padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
-  .auth-card p.sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-  .auth-card input {
-    width: 100%; padding: 12px 14px; margin-bottom: 12px;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    color: var(--text); font-size: 14px; outline: none;
-  }
-  .auth-card input:focus { border-color: var(--accent); }
-  .btn-primary {
-    width: 100%; padding: 12px; border: none; border-radius: 10px;
-    background: var(--accent); color: #fff; font-size: 15px; font-weight: 600;
-    transition: background .2s;
-  }
-  .btn-primary:hover { background: var(--accent2); }
-  .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
-  .switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
-  .switch a { color: var(--accent); cursor: pointer; text-decoration: none; }
-  .err { color: var(--danger); font-size: 13px; margin-bottom: 10px; min-height: 16px; }
+  .auth-card p.sub { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+  .auth-card input { width: 100%; padding: 12px 14px; margin-bottom: 12px; background: #0f172a;
+    border: 1px solid #475569; border-radius: 10px; color: #e2e8f0; font-size: 14px; outline: none; }
+  .auth-card input:focus { border-color: #6366f1; }
+  .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #6366f1;
+    color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-primary:hover { background: #4f46e5; }
+  .switch { text-align: center; margin-top: 16px; font-size: 13px; color: #94a3b8; }
+  .switch a { color: #6366f1; cursor: pointer; }
+  .err { color: #ef4444; font-size: 13px; margin-bottom: 10px; min-height: 18px; line-height: 1.3; }
 
-  /* ---------- APP ---------- */
+  /* App */
   #app { height: 100vh; display: flex; }
-  .sidebar {
-    width: 320px; background: var(--panel); border-right: 1px solid var(--line);
-    display: flex; flex-direction: column; flex-shrink: 0;
-  }
-  .sidebar-head {
-    padding: 14px; border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; gap: 10px;
-  }
-  .me-avatar {
-    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
-    background: linear-gradient(135deg, var(--accent), #a855f7);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 15px;
-  }
+  .sidebar { width: 320px; background: #1e293b; border-right: 1px solid #475569;
+    display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-head { padding: 14px; border-bottom: 1px solid #475569; display: flex; align-items: center; gap: 10px; }
+  .me-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #6366f1, #a855f7); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 15px; }
   .me-name { font-weight: 600; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; }
-  .icon-btn {
-    background: transparent; border: none; color: var(--muted);
-    font-size: 18px; padding: 6px; border-radius: 8px;
-  }
-  .icon-btn:hover { background: var(--panel2); color: var(--text); }
-
-  .search-wrap { padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  .search-wrap input {
-    width: 100%; padding: 9px 12px; background: var(--bg);
-    border: 1px solid var(--line); border-radius: 20px;
-    color: var(--text); font-size: 13px; outline: none;
-  }
-  .search-wrap input:focus { border-color: var(--accent); }
-
+  .icon-btn { background: transparent; border: none; color: #94a3b8; font-size: 18px;
+    padding: 6px; border-radius: 8px; cursor: pointer; }
+  .icon-btn:hover { background: #334155; color: #e2e8f0; }
+  .search-wrap { padding: 10px 14px; border-bottom: 1px solid #475569; }
+  .search-wrap input { width: 100%; padding: 9px 12px; background: #0f172a; border: 1px solid #475569;
+    border-radius: 20px; color: #e2e8f0; font-size: 13px; outline: none; }
   .list { flex: 1; overflow-y: auto; }
-  .list-item {
-    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
-    cursor: pointer; border-bottom: 1px solid rgba(71,85,105,.4);
-    transition: background .15s;
-  }
-  .list-item:hover { background: var(--panel2); }
-  .list-item.active { background: var(--panel2); }
-  .list-item .avatar-sm {
-    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
-    background: #475569; display: flex; align-items: center;
-    justify-content: center; font-weight: 700; font-size: 15px;
-  }
+  .list-item { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    border-bottom: 1px solid rgba(71,85,105,.4); }
+  .list-item:hover, .list-item.active { background: #334155; }
+  .avatar-sm { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: #475569;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
   .list-item .info { flex: 1; min-width: 0; }
   .list-item .info b { display: block; font-size: 14px; }
-  .list-item .info span {
-    display: block; font-size: 12px; color: var(--muted);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .empty-hint { padding: 20px 14px; color: var(--muted); font-size: 13px; text-align: center; }
+  .list-item .info span { display: block; font-size: 12px; color: #94a3b8;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty-hint { padding: 20px 14px; color: #94a3b8; font-size: 13px; text-align: center; }
 
-  /* ---------- CHAT ---------- */
+  /* Chat */
   .chat { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .chat-head {
-    padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; gap: 10px;
-  }
+  .chat-head { padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #475569;
+    display: flex; align-items: center; gap: 10px; }
   .chat-head h2 { font-size: 15px; font-weight: 600; }
-  .chat-head small { color: var(--muted); font-size: 12px; }
+  .chat-head small { color: #94a3b8; font-size: 12px; }
   .back-btn { display: none; }
-
-  #messages {
-    flex: 1; overflow-y: auto; padding: 16px;
-    display: flex; flex-direction: column; gap: 8px;
-    background: var(--bg);
-  }
-  .msg {
-    max-width: 75%; padding: 9px 13px; border-radius: 16px;
-    font-size: 14px; line-height: 1.4; word-wrap: break-word;
-    animation: pop .15s ease-out;
-  }
-  @keyframes pop { from { transform: scale(.96); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-  .msg.me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
-  .msg.other { align-self: flex-start; background: var(--panel2); border-bottom-left-radius: 4px; }
+  #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column;
+    gap: 8px; background: #0f172a; }
+  .msg { max-width: 75%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4;
+    word-wrap: break-word; }
+  .msg.me { align-self: flex-end; background: #6366f1; color: #fff; border-bottom-right-radius: 4px; }
+  .msg.other { align-self: flex-start; background: #334155; border-bottom-left-radius: 4px; }
   .msg .time { display: block; font-size: 10px; opacity: .65; margin-top: 3px; text-align: right; }
   .msg audio { max-width: 240px; width: 100%; margin-top: 2px; }
+  .placeholder { flex: 1; display: flex; align-items: center; justify-content: center;
+    color: #94a3b8; font-size: 14px; text-align: center; padding: 20px; }
 
-  .placeholder {
-    flex: 1; display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 14px; text-align: center; padding: 20px;
-  }
-
-  /* ---------- COMPOSER ---------- */
-  .composer {
-    padding: 12px; background: var(--panel); border-top: 1px solid var(--line);
-    display: flex; align-items: center; gap: 8px;
-  }
-  .composer input[type=text] {
-    flex: 1; padding: 11px 16px; border: none; border-radius: 22px;
-    background: var(--bg); color: var(--text); font-size: 14px; outline: none;
-  }
-  .composer button {
-    width: 44px; height: 44px; border: none; border-radius: 50%;
-    background: var(--accent); color: #fff; font-size: 17px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .composer button:hover { background: var(--accent2); }
-  .composer button.mic { background: var(--panel2); }
-  .composer button.mic:hover { background: var(--line); }
-  .composer button.recording { background: var(--danger); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.6) } 50% { box-shadow: 0 0 0 10px rgba(239,68,68,0) } }
+  /* Composer */
+  .composer { padding: 12px; background: #1e293b; border-top: 1px solid #475569;
+    display: flex; align-items: center; gap: 8px; }
+  .composer input[type=text] { flex: 1; padding: 11px 16px; border: none; border-radius: 22px;
+    background: #0f172a; color: #e2e8f0; font-size: 14px; outline: none; }
+  .composer button { width: 44px; height: 44px; border: none; border-radius: 50%; background: #6366f1;
+    color: #fff; font-size: 17px; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; }
+  .composer button.mic { background: #334155; }
+  .composer button.recording { background: #ef4444; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)} 50%{box-shadow:0 0 0 10px rgba(239,68,68,0)} }
 
   @media (max-width: 700px) {
     .sidebar { width: 100%; }
@@ -161,14 +94,13 @@
 </head>
 <body>
 
-<!-- ================= AUTH ================= -->
 <div id="auth">
   <div class="auth-card">
     <h1 id="authTitle">Вход</h1>
     <p class="sub">Общайся с друзьями в реальном времени</p>
     <div class="err" id="authErr"></div>
-    <input id="username" type="text" placeholder="Юзернейм" autocomplete="username" />
-    <input id="password" type="password" placeholder="Пароль" autocomplete="current-password" />
+    <input id="username" type="text" placeholder="Юзернейм (латиница)" autocomplete="username" />
+    <input id="password" type="password" placeholder="Пароль (мин. 6 символов)" autocomplete="current-password" />
     <button class="btn-primary" id="authBtn">Войти</button>
     <div class="switch">
       <span id="switchText">Нет аккаунта?</span>
@@ -177,7 +109,6 @@
   </div>
 </div>
 
-<!-- ================= APP ================= -->
 <div id="app" class="hidden">
   <aside class="sidebar">
     <div class="sidebar-head">
@@ -190,7 +121,6 @@
     </div>
     <div class="list" id="chatList"></div>
   </aside>
-
   <main class="chat">
     <div class="chat-head">
       <button class="icon-btn back-btn" id="backBtn">←</button>
@@ -199,39 +129,43 @@
         <small id="chatSub">найди пользователя через поиск</small>
       </div>
     </div>
-
     <div id="messages"></div>
-    <div class="placeholder" id="placeholder">Выбери собеседника слева или найди нового через поиск 👈</div>
-
+    <div class="placeholder" id="placeholder">Выбери собеседника слева или найди нового 👈</div>
     <form class="composer hidden" id="composer">
-      <button type="button" class="mic" id="micBtn" title="Записать голосовое">🎤</button>
+      <button type="button" class="mic" id="micBtn" title="Голосовое">🎤</button>
       <input type="text" id="msgInput" placeholder="Сообщение..." autocomplete="off" />
       <button type="submit" title="Отправить">➤</button>
     </form>
   </main>
 </div>
 
-<script src="/socket.io/socket.io.js"></script>
+<!-- Firebase SDK (compat для простоты) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
 <script>
-/* =====================================================================
-   НАСТРОЙКИ API — поменяй под свой сервер, если пути другие
-   ===================================================================== */
-const API = {
-  register: '/api/register',
-  login:    '/api/login',
-  search:   '/api/users/search',
-  chats:    '/api/chats',
-  messages: '/api/messages',
-  upload:   '/api/upload',
+const firebaseConfig = {
+  apiKey: "AIzaSyC8JSPKoofqlqdg5ie3-7kBoD7uTpPxufI",
+  authDomain: "messenger-16f8e.firebaseapp.com",
+  databaseURL: "https://messenger-16f8e-default-rtdb.firebaseio.com",
+  projectId: "messenger-16f8e",
+  storageBucket: "messenger-16f8e.firebasestorage.app",
+  messagingSenderId: "719773454393",
+  appId: "1:719773454393:web:d3e36f5756de9bdea9fde8"
 };
-const SOCKET_URL = location.origin; // если бэкенд на другом домене — впиши сюда
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
 
 /* ===================== СОСТОЯНИЕ ===================== */
 const state = {
-  token: localStorage.getItem('token') || '',
-  me: JSON.parse(localStorage.getItem('me') || 'null'),
-  peer: null,          // { id, username }
-  socket: null,
+  me: null,            // { uid, username }
+  peer: null,          // { uid, username }
+  unsubMessages: null, // отписка от onSnapshot
   mediaRecorder: null,
   chunks: [],
   recording: false,
@@ -249,29 +183,20 @@ const chatTitle = $('chatTitle'), chatSub = $('chatSub');
 const messagesEl = $('messages'), placeholder = $('placeholder'), composer = $('composer');
 const msgInput = $('msgInput'), micBtn = $('micBtn'), backBtn = $('backBtn');
 
-let authMode = 'login'; // 'login' | 'register'
+let authMode = 'login';
 
 /* ===================== ХЕЛПЕРЫ ===================== */
-function apiFetch(path, opts = {}) {
-  return fetch(path, {
-    ...opts,
-    headers: {
-      ...(opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(state.token ? { Authorization: 'Bearer ' + state.token } : {}),
-      ...(opts.headers || {}),
-    },
-  }).then(async r => {
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || data.message || 'Ошибка ' + r.status);
-    return data;
-  });
+function initials(name = '?') { return name.slice(0, 1).toUpperCase(); }
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
 function escapeHtml(s = '') {
   return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
 }
-function initials(name = '?') { return name.slice(0, 1).toUpperCase(); }
-function fmtTime(ts) {
-  return new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+function chatIdFor(a, b) {
+  return [a, b].sort().join('_');
 }
 
 /* ===================== AUTH UI ===================== */
@@ -289,91 +214,106 @@ authBtn.addEventListener('click', doAuth);
 passwordEl.addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
 
 async function doAuth() {
-  const username = usernameEl.value.trim();
+  const username = usernameEl.value.trim().toLowerCase();
   const password = passwordEl.value;
   authErr.textContent = '';
   if (username.length < 3) return authErr.textContent = 'Юзернейм минимум 3 символа';
-  if (password.length < 4) return authErr.textContent = 'Пароль минимум 4 символа';
+  if (password.length < 6) return authErr.textContent = 'Пароль минимум 6 символов (требование Firebase)';
+
+  // Firebase Auth работает с email. Формируем фейковый email из юзернейма.
+  const email = username + '@messenger.local';
 
   authBtn.disabled = true;
   try {
-    const path = authMode === 'login' ? API.login : API.register;
-    const data = await apiFetch(path, {
-      method: 'POST',
-      body: JSON.stringify({ username, password }),
-    });
-    state.token = data.token;
-    state.me = data.user;
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('me', JSON.stringify(data.user));
-    enterApp();
+    if (authMode === 'register') {
+      // 1. Создаём пользователя в Auth
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+      // 2. Сохраняем юзернейм в Firestore
+      await db.collection('users').doc(cred.user.uid).set({
+        username: username,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } else {
+      await auth.signInWithEmailAndPassword(email, password);
+    }
   } catch (e) {
-    authErr.textContent = e.message;
+    console.error(e);
+    authErr.textContent = e.message || 'Ошибка';
   } finally {
     authBtn.disabled = false;
   }
 }
 
 logoutBtn.addEventListener('click', () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('me');
-  state.token = ''; state.me = null; state.peer = null;
-  if (state.socket) state.socket.disconnect();
-  appEl.classList.add('hidden');
-  authEl.classList.remove('hidden');
-  document.body.classList.remove('chat-open');
+  if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
+  auth.signOut();
 });
 
-/* ===================== ЗАПУСК ПРИЛОЖЕНИЯ ===================== */
-function enterApp() {
-  authEl.classList.add('hidden');
-  appEl.classList.remove('hidden');
-  meName.textContent = state.me.username;
-  meAvatar.textContent = initials(state.me.username);
-  connectSocket();
-  loadChats();
-}
+/* ===================== НАБЛЮДЕНИЕ ЗА АВТОРИЗАЦИЕЙ ===================== */
+auth.onAuthStateChanged(async user => {
+  if (user) {
+    // Загружаем профиль из Firestore
+    const doc = await db.collection('users').doc(user.uid).get();
+    const username = doc.exists ? doc.data().username : user.email.split('@')[0];
+    state.me = { uid: user.uid, username };
 
-function connectSocket() {
-  if (typeof io === 'undefined') {
-    chatSub.textContent = 'Socket.IO не подключён — сообщения только через REST';
-    return;
+    authEl.classList.add('hidden');
+    appEl.classList.remove('hidden');
+    meName.textContent = username;
+    meAvatar.textContent = initials(username);
+    loadChats();
+  } else {
+    state.me = null;
+    state.peer = null;
+    appEl.classList.add('hidden');
+    authEl.classList.remove('hidden');
+    document.body.classList.remove('chat-open');
+    setAuthMode('login');
   }
-  state.socket = io(SOCKET_URL, { auth: { token: state.token } });
-  state.socket.on('connect', () => {
-    state.socket.emit('join', { userId: state.me.id });
-  });
-  state.socket.on('message', msg => {
-    // msg: { id, from, to, text, audioUrl, ts }
-    const peerId = state.peer && String(state.peer.id);
-    if (peerId && (String(msg.from) === peerId || String(msg.to) === peerId)) {
-      renderMessage(msg, String(msg.from) === String(state.me.id));
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-  });
-}
+});
 
-/* ===================== СПИСОК ЧАТОВ / ПОИСК ===================== */
+/* ===================== СПИСОК ЧАТОВ ===================== */
 async function loadChats() {
+  if (!state.me) return;
   chatList.innerHTML = '<div class="empty-hint">Загрузка...</div>';
   try {
-    const chats = await apiFetch(API.chats);
+    // Ищем чаты, где участвует текущий пользователь
+    const snap = await db.collection('chats')
+      .where('participants', 'array-contains', state.me.uid)
+      .get();
+
+    if (snap.empty) {
+      chatList.innerHTML = '<div class="empty-hint">Пока нет чатов. Найди друга через поиск 🔍</div>';
+      return;
+    }
+
+    const chats = [];
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      const peerId = data.participants.find(id => id !== state.me.uid);
+      if (!peerId) continue;
+      // Получаем имя собеседника
+      const peerDoc = await db.collection('users').doc(peerId).get();
+      const peerName = peerDoc.exists ? peerDoc.data().username : 'Неизвестный';
+      chats.push({ id: doc.id, peer: { uid: peerId, username: peerName }, lastMessage: data.lastMessage || '' });
+    }
     renderChatList(chats);
-  } catch {
-    renderChatList([]);
+  } catch (e) {
+    console.error(e);
+    chatList.innerHTML = '<div class="empty-hint">Ошибка загрузки чатов</div>';
   }
 }
 
 function renderChatList(chats) {
   chatList.innerHTML = '';
   if (!chats.length) {
-    chatList.innerHTML = '<div class="empty-hint">Пока нет чатов. Найди друга через поиск 🔍</div>';
+    chatList.innerHTML = '<div class="empty-hint">Ничего не найдено</div>';
     return;
   }
   chats.forEach(c => {
-    const peer = c.peer || c;
+    const peer = c.peer;
     const el = document.createElement('div');
-    el.className = 'list-item' + (state.peer && state.peer.id === peer.id ? ' active' : '');
+    el.className = 'list-item' + (state.peer && state.peer.uid === peer.uid ? ' active' : '');
     el.innerHTML = `
       <div class="avatar-sm">${initials(peer.username)}</div>
       <div class="info">
@@ -385,22 +325,32 @@ function renderChatList(chats) {
   });
 }
 
+/* ===================== ПОИСК ПОЛЬЗОВАТЕЛЕЙ ===================== */
 let searchTimer;
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
-  const q = searchInput.value.trim();
+  const q = searchInput.value.trim().toLowerCase();
   if (!q) { loadChats(); return; }
   searchTimer = setTimeout(async () => {
     try {
-      const users = await apiFetch(API.search + '?q=' + encodeURIComponent(q));
-      const filtered = users.filter(u => String(u.id) !== String(state.me.id));
-      renderChatList(filtered.map(u => ({ peer: u })));
-    } catch { /* ignore */ }
-  }, 300);
+      // Поиск по точному совпадению юзернейма (Firestore не умеет contains)
+      const snap = await db.collection('users').where('username', '==', q).get();
+      const results = [];
+      snap.forEach(doc => {
+        if (doc.id !== state.me.uid) {
+          results.push({ uid: doc.id, username: doc.data().username });
+        }
+      });
+      renderChatList(results.map(u => ({ peer: u })));
+    } catch (e) {
+      console.error(e);
+    }
+  }, 400);
 });
 
 /* ===================== ОТКРЫТИЕ ЧАТА ===================== */
 async function openChat(peer) {
+  if (state.peer && state.peer.uid === peer.uid) return;
   state.peer = peer;
   document.body.classList.add('chat-open');
   chatTitle.textContent = peer.username;
@@ -410,14 +360,23 @@ async function openChat(peer) {
   messagesEl.innerHTML = '';
   msgInput.focus();
 
-  try {
-    const msgs = await apiFetch(API.messages + '?peerId=' + encodeURIComponent(peer.id));
-    msgs.forEach(m => renderMessage(m, String(m.from) === String(state.me.id)));
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  } catch { /* ignore */ }
+  const cid = chatIdFor(state.me.uid, peer.uid);
 
-  // подсветка активного
-  [...chatList.children].forEach(el => el.classList.remove('active'));
+  // Отписываемся от предыдущего чата
+  if (state.unsubMessages) state.unsubMessages();
+
+  // Подписываемся на сообщения в реальном времени
+  state.unsubMessages = db.collection('chats').doc(cid)
+    .collection('messages')
+    .orderBy('ts', 'asc')
+    .onSnapshot(snap => {
+      messagesEl.innerHTML = '';
+      snap.forEach(doc => {
+        const m = doc.data();
+        renderMessage(m, m.from === state.me.uid);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }, err => console.error('Ошибка onSnapshot:', err));
 }
 
 backBtn.addEventListener('click', () => document.body.classList.remove('chat-open'));
@@ -426,23 +385,32 @@ backBtn.addEventListener('click', () => document.body.classList.remove('chat-ope
 composer.addEventListener('submit', async e => {
   e.preventDefault();
   const text = msgInput.value.trim();
-  if (!text || !state.peer) return;
+  if (!text || !state.peer || !state.me) return;
   msgInput.value = '';
-  const optimistic = { from: state.me.id, to: state.peer.id, text, ts: Date.now(), _optimistic: true };
-  renderMessage(optimistic, true);
-  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  const cid = chatIdFor(state.me.uid, state.peer.uid);
+  const msgData = {
+    from: state.me.uid,
+    text: text,
+    ts: firebase.firestore.FieldValue.serverTimestamp()
+  };
 
   try {
-    await apiFetch(API.messages, {
-      method: 'POST',
-      body: JSON.stringify({ to: state.peer.id, text }),
-    });
+    // 1. Добавляем сообщение в подколлекцию
+    await db.collection('chats').doc(cid).collection('messages').add(msgData);
+    // 2. Обновляем документ чата (чтобы он появился в списке у собеседника)
+    await db.collection('chats').doc(cid).set({
+      participants: [state.me.uid, state.peer.uid],
+      lastMessage: text,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
   } catch (err) {
     console.error(err);
+    alert('Ошибка отправки: ' + err.message);
   }
 });
 
-/* ===================== ГОЛОСОВЫЕ КРУЖКИ ===================== */
+/* ===================== ГОЛОСОВЫЕ ===================== */
 micBtn.addEventListener('click', () => {
   if (state.recording) stopRecording();
   else startRecording();
@@ -461,8 +429,8 @@ async function startRecording() {
     state.mediaRecorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
       const blob = new Blob(state.chunks, { type: state.mediaRecorder.mimeType || 'audio/webm' });
-      if (blob.size < 1000) return; // слишком коротко
-      await sendVoice(blob);
+      if (blob.size < 1000) return;
+      await uploadAndSendVoice(blob);
     };
     state.mediaRecorder.start();
     state.recording = true;
@@ -481,45 +449,44 @@ function stopRecording() {
   state.mediaRecorder.stop();
 }
 
-async function sendVoice(blob) {
-  if (!state.peer) return;
-  const fd = new FormData();
+async function uploadAndSendVoice(blob) {
+  if (!state.peer || !state.me) return;
   const ext = blob.type.includes('ogg') ? 'ogg' : 'webm';
-  fd.append('file', blob, `voice_${Date.now()}.${ext}`);
+  const path = `voice/${state.me.uid}/${Date.now()}.${ext}`;
+  const ref = storage.ref(path);
+
   try {
-    const { url } = await apiFetch(API.upload, { method: 'POST', body: fd });
-    const optimistic = { from: state.me.id, to: state.peer.id, audioUrl: url, ts: Date.now(), _optimistic: true };
-    renderMessage(optimistic, true);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    await apiFetch(API.messages, {
-      method: 'POST',
-      body: JSON.stringify({ to: state.peer.id, audioUrl: url }),
+    await ref.put(blob);
+    const url = await ref.getDownloadURL();
+
+    const cid = chatIdFor(state.me.uid, state.peer.uid);
+    await db.collection('chats').doc(cid).collection('messages').add({
+      from: state.me.uid,
+      audioUrl: url,
+      ts: firebase.firestore.FieldValue.serverTimestamp()
     });
+    await db.collection('chats').doc(cid).set({
+      participants: [state.me.uid, state.peer.uid],
+      lastMessage: '🎤 Голосовое',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
   } catch (e) {
-    alert('Не удалось отправить голосовое: ' + e.message);
+    console.error(e);
+    alert('Ошибка загрузки голосового: ' + e.message);
   }
 }
 
-/* ===================== РЕНДЕР СООБЩЕНИЯ ===================== */
+/* ===================== РЕНДЕР ===================== */
 function renderMessage(m, isMe) {
   const div = document.createElement('div');
   div.className = 'msg ' + (isMe ? 'me' : 'other');
   let inner = '';
   if (m.text) inner += escapeHtml(m.text);
-  if (m.audioUrl) {
-    inner += `<audio controls preload="metadata" src="${escapeHtml(m.audioUrl)}"></audio>`;
-  }
-  inner += `<span class="time">${fmtTime(m.ts || Date.now())}</span>`;
+  if (m.audioUrl) inner += `<audio controls preload="metadata" src="${escapeHtml(m.audioUrl)}"></audio>`;
+  inner += `<span class="time">${fmtTime(m.ts)}</span>`;
   div.innerHTML = inner;
   messagesEl.appendChild(div);
 }
-
-/* ===================== СТАРТ ===================== */
-if (state.token && state.me) {
-  enterApp();
-} else {
-  setAuthMode('login');
-}
 </script>
 </body>
-     </html>
+       </html>
