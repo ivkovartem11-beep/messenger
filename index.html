@@ -128,7 +128,8 @@
   
   /* ПОДАРКИ В ПРОФИЛЕ */
   .gifts-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
-  .gift-card { background: var(--bg-main); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; width: 80px; position: relative; }
+  .gift-card { background: var(--bg-main); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; width: 80px; position: relative; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+  .gift-card:hover { border-color: var(--accent-hover); }
   .gift-card img { width: 50px; height: 50px; object-fit: contain; }
   .gift-card .gift-from { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
   .gift-card .gift-transfer { font-size: 10px; color: var(--accent-hover); cursor: pointer; margin-top: 4px; text-decoration: underline; }
@@ -236,6 +237,10 @@
 
       <div id="profErr" style="color:#ef5350; font-size:14px; text-align:center; min-height:18px;"></div>
 
+      <!-- МОИ ПОДАРКИ -->
+      <div style="font-size:14px; font-weight:bold; margin-top:10px;">Мои подарки:</div>
+      <div id="myGiftsContainer" class="gifts-container"></div>
+
       <button id="saveProfileBtn">Сохранить</button>
       <button id="closeProfileBtn" style="background:var(--bg-header);">Закрыть</button>
       <button id="logoutBtnModal">Выйти из аккаунта</button>
@@ -276,7 +281,7 @@
       <div id="viewName" style="font-size: 22px; font-weight: bold; margin-bottom: 6px;"></div>
       <div id="viewUsername" style="color: var(--text-muted); font-size: 16px; margin-bottom: 20px;"></div>
       
-      <!-- Блок с подарками -->
+      <!-- Блок с подарками собеседника -->
       <div id="viewGiftsContainer" class="gifts-container"></div>
 
       <button id="closeViewProfileBtn" style="background:var(--bg-header); margin-top:20px;">Закрыть</button>
@@ -366,13 +371,13 @@
   let myAvatarBase64 = null;
   let currentChatMessages = [];
   let unreadCounts = {}; 
+  let giftToTransfer = null;
 
   const TARGET_MIKS = 'miks';
   const TARGET_RAZRAB = 'razrab';
   const miksBadge = `<div class="t-badge" title="Miks">T</div>`;
   const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
 
-  // Подарки
   const gifts = {
     'skull': { name: 'Череп', price: 10, img: 'https://i.ibb.co/6802Z1Z/skull.png' },
     'cat': { name: 'Котик', price: 15, img: 'https://i.ibb.co/3s6gK0z/cat.png' }
@@ -907,9 +912,39 @@
       $('#profNewPass').value = '';
       if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
       else $('#avatarPreview').innerHTML = '👤';
+      
+      renderMyGifts(my.gifts || {});
       $('#profileModal').style.display = 'flex';
     });
   };
+
+  function renderMyGifts(myGifts) {
+    const container = $('#myGiftsContainer');
+    container.innerHTML = '';
+    if (Object.keys(myGifts).length === 0) {
+      container.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center; width:100%;">У вас пока нет подарков</div>';
+      return;
+    }
+    for (const [giftId, giftData] of Object.entries(myGifts)) {
+      const giftInfo = gifts[giftId];
+      if (!giftInfo) continue;
+      const gDiv = document.createElement('div');
+      gDiv.className = 'gift-card';
+      gDiv.innerHTML = `
+        <img src="${giftInfo.img}">
+        <div class="gift-from">от @${giftData.from}</div>
+        <div class="gift-transfer" data-gift="${giftId}">Передать</div>
+      `;
+      // Обработчик кнопки "Передать"
+      gDiv.querySelector('.gift-transfer').onclick = () => {
+        giftToTransfer = giftId;
+        $('#transferInput').value = '';
+        $('#transferErr').textContent = '';
+        $('#transferModal').style.display = 'flex';
+      };
+      container.appendChild(gDiv);
+    }
+  }
 
   $('#closeProfileBtn').onclick = () => $('#profileModal').style.display = 'none';
   $('#logoutBtnModal').onclick = () => { localStorage.removeItem('me'); location.reload(); };
@@ -1001,18 +1036,62 @@
     }
     
     const newCoins = (myData.coins || 0) - gift.price;
-    const myGifts = myData.gifts || {};
+    let myGifts = myData.gifts || {};
     myGifts[giftId] = { from: me }; // Сохраняем кто подарил (сам себе)
     
     await update(myRef, { coins: newCoins, gifts: myGifts });
     $('#marketErr').textContent = 'Подарок успешно куплен!';
     setTimeout(() => $('#marketErr').textContent = '', 2000);
+    
+    // Обновляем профиль, если он открыт
+    if ($('#profileModal').style.display === 'flex') {
+      renderMyGifts(myGifts);
+    }
   }
 
   $('#buySkullBtn').onclick = () => buyGift('skull');
   $('#buyCatBtn').onclick = () => buyGift('cat');
 
-  // --- ПРОСМОТР ПРОФИЛЯ И ПОДАРКИ ---
+  // --- ПЕРЕДАЧА ПОДАРКА ---
+  $('#closeTransferBtn').onclick = () => $('#transferModal').style.display = 'none';
+  
+  $('#doTransferBtn').onclick = async () => {
+    const target = $('#transferInput').value.trim().toLowerCase().replace('@', '');
+    if (!target) return $('#transferErr').textContent = 'Введите ник';
+    if (target === me) return $('#transferErr').textContent = 'Нельзя передать самому себе';
+    if (!usersMap.has(target)) return $('#transferErr').textContent = 'Пользователь не найден';
+    if (!giftToTransfer) return;
+
+    const myRef = ref(db, 'users/' + me);
+    const targetRef = ref(db, 'users/' + target);
+
+    const mySnap = await get(myRef);
+    const targetSnap = await get(targetRef);
+    
+    const myData = mySnap.val();
+    const targetData = targetSnap.val();
+
+    // Удаляем у себя
+    let myGifts = myData.gifts || {};
+    delete myGifts[giftToTransfer];
+    
+    // Добавляем получателю
+    let targetGifts = targetData.gifts || {};
+    targetGifts[giftToTransfer] = { from: me };
+
+    await update(myRef, { gifts: myGifts });
+    await update(targetRef, { gifts: targetGifts });
+
+    $('#transferModal').style.display = 'none';
+    alert(`Подарок успешно передан @${target}!`);
+    
+    // Обновляем профиль, если открыт
+    if ($('#profileModal').style.display === 'flex') {
+      renderMyGifts(myGifts);
+    }
+  };
+
+  // --- ПРОСМОТР ЧУЖОГО ПРОФИЛЯ ---
   $('#chatHeader').onclick = () => {
     if (!peer || peerType !== 'user') return;
     const data = usersMap.get(peer);
@@ -1051,10 +1130,6 @@
   };
 
   $('#closeViewProfileBtn').onclick = () => $('#viewProfileModal').style.display = 'none';
-
-  // Функция передачи подарка (вызывается из своего профиля)
-  // Для простоты пока оставим возможность передаривать только в профиле (себе), но код готов
-  // В реальном проекте нужно вешать обработчик на каждый подарок в модалке просмотра профиля.
 
   $('#deleteContactBtn').onclick = async () => {
     if (!peer) return;
