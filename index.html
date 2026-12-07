@@ -207,6 +207,7 @@ const state = {
   me: null,
   peer: null,
   unsubMessages: null,
+  unsubChats: null,
   mediaRecorder: null,
   chunks: [],
   recording: false,
@@ -274,23 +275,19 @@ authBtn.addEventListener('click', doAuth);
 passwordEl.addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
 
 async function doAuth() {
-  // Очищаем поле от лишних пробелов, приводим к нижнему регистру
   const username = usernameEl.value.trim().toLowerCase();
   const password = passwordEl.value;
-  
   authErr.textContent = '';
   
   if (username.length < 3) return authErr.textContent = 'Юзернейм минимум 3 символа';
   if (password.length < 6) return authErr.textContent = 'Пароль минимум 6 символов';
 
-  // Firebase требует email, мы "маскируем" юзернейм под email
   const email = username + '@messenger.local';
   authBtn.disabled = true;
   authBtn.textContent = 'Загрузка...';
 
   try {
     if (authMode === 'register') {
-      // --- РЕГИСТРАЦИЯ ---
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       await db.collection('users').doc(cred.user.uid).set({
         username: username,
@@ -300,20 +297,16 @@ async function doAuth() {
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     } else {
-      // --- ВХОД ---
       await auth.signInWithEmailAndPassword(email, password);
     }
   } catch (e) {
-    // Если произошла ошибка, выводим её понятным языком
     console.error("Детали ошибки Firebase:", e);
     let errorMsg = e.message;
-    
     if (e.code === 'auth/user-not-found') errorMsg = 'Пользователь с таким юзернеймом не найден';
     else if (e.code === 'auth/wrong-password') errorMsg = 'Неверный пароль';
     else if (e.code === 'auth/invalid-credential') errorMsg = 'Неверный юзернейм или пароль';
     else if (e.code === 'auth/email-already-in-use') errorMsg = 'Этот юзернейм уже занят';
     else if (e.code === 'auth/too-many-requests') errorMsg = 'Слишком много попыток. Подождите 5 минут';
-    
     authErr.textContent = errorMsg;
   } finally {
     authBtn.disabled = false;
@@ -323,6 +316,7 @@ async function doAuth() {
 
 logoutBtn.addEventListener('click', () => {
   if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
+  if (state.unsubChats) { state.unsubChats(); state.unsubChats = null; }
   auth.signOut();
 });
 
@@ -467,7 +461,6 @@ function openEditProfile() {
       
       updateMyUI();
       closeModal();
-      loadChats();
     } catch (e) {
       errEl.textContent = e.message;
     } finally {
@@ -523,43 +516,55 @@ $('peerProfileBtn').addEventListener('click', () => {
 });
 
 /* ===================== CHATS ===================== */
-async function loadChats() {
+function loadChats() {
   if (!state.me) return;
   chatList.innerHTML = '<div class="empty-hint">Загрузка...</div>';
-  try {
-    const snap = await db.collection('chats')
-      .where('participants', 'array-contains', state.me.uid)
-      .get();
 
-    if (snap.empty) {
-      chatList.innerHTML = '<div class="empty-hint">Пока нет чатов. Найди друга через поиск 🔍</div>';
-      return;
-    }
+  if (state.unsubChats) state.unsubChats();
 
-    const chats = [];
-    for (const doc of snap.docs) {
-      const data = doc.data();
-      const peerId = data.participants.find(id => id !== state.me.uid);
-      if (!peerId) continue;
-      const peerDoc = await db.collection('users').doc(peerId).get();
-      const pData = peerDoc.exists ? peerDoc.data() : {};
-      chats.push({ 
-        id: doc.id, 
-        peer: { 
-          uid: peerId, 
-          username: pData.username || 'unknown',
-          firstName: pData.firstName || '',
-          lastName: pData.lastName || '',
-          photoURL: pData.photoURL || ''
-        }, 
-        lastMessage: data.lastMessage || '' 
+  state.unsubChats = db.collection('chats')
+    .where('participants', 'array-contains', state.me.uid)
+    .onSnapshot(async snap => {
+      if (snap.empty) {
+        chatList.innerHTML = '<div class="empty-hint">Пока нет чатов. Найди друга через поиск 🔍</div>';
+        return;
+      }
+
+      const chats = [];
+      for (const doc of snap.docs) {
+        const data = doc.data();
+        const peerId = data.participants.find(id => id !== state.me.uid);
+        if (!peerId) continue;
+        
+        const peerDoc = await db.collection('users').doc(peerId).get();
+        const pData = peerDoc.exists ? peerDoc.data() : {};
+        
+        chats.push({ 
+          id: doc.id, 
+          peer: { 
+            uid: peerId, 
+            username: pData.username || 'unknown',
+            firstName: pData.firstName || '',
+            lastName: pData.lastName || '',
+            photoURL: pData.photoURL || ''
+          }, 
+          lastMessage: data.lastMessage || '',
+          updatedAt: data.updatedAt || null
+        });
+      }
+      
+      // Сортируем по времени обновления (новые сверху)
+      chats.sort((a, b) => {
+        const tA = a.updatedAt ? a.updatedAt.toMillis() : 0;
+        const tB = b.updatedAt ? b.updatedAt.toMillis() : 0;
+        return tB - tA;
       });
-    }
-    renderChatList(chats);
-  } catch (e) {
-    console.error(e);
-    chatList.innerHTML = '<div class="empty-hint">Ошибка загрузки чатов</div>';
-  }
+
+      renderChatList(chats);
+    }, err => {
+      console.error("Ошибка загрузки чатов:", err);
+      chatList.innerHTML = '<div class="empty-hint">Ошибка загрузки</div>';
+    });
 }
 
 function renderChatList(chats) {
@@ -664,11 +669,14 @@ composer.addEventListener('submit', async e => {
 
   try {
     await db.collection('chats').doc(cid).collection('messages').add(msgData);
+    
+    // Обновляем документ чата
     await db.collection('chats').doc(cid).set({
       participants: [state.me.uid, state.peer.uid],
       lastMessage: text,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
+    
   } catch (err) {
     console.error(err);
     alert('Ошибка отправки: ' + err.message);
@@ -722,16 +730,19 @@ async function uploadAndSendVoice(blob) {
     await ref.put(blob);
     const url = await ref.getDownloadURL();
     const cid = chatIdFor(state.me.uid, state.peer.uid);
+    
     await db.collection('chats').doc(cid).collection('messages').add({
       from: state.me.uid,
       audioUrl: url,
       ts: firebase.firestore.FieldValue.serverTimestamp()
     });
+    
     await db.collection('chats').doc(cid).set({
       participants: [state.me.uid, state.peer.uid],
       lastMessage: '🎤 Голосовое',
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
+    
   } catch (e) {
     console.error(e);
     alert('Ошибка загрузки голосового: ' + e.message);
