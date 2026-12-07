@@ -53,7 +53,7 @@
   .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-header); display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; flex-shrink: 0; }
   .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .name { font-size: 16px; font-weight: 500; }
+  .name { font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
   .subname { font-size: 13px; color: var(--text-muted); }
   
   main { display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; width: 100%; }
@@ -160,9 +160,7 @@
       <input type="text" id="profName" placeholder="Имя">
       <input type="text" id="profSurname" placeholder="Фамилия">
       
-      <div style="display:flex; gap:10px;">
-        <button id="openMarketBtn2" style="flex:1;">Market NFT</button>
-      </div>
+      <button id="openMarketBtn2">Market NFT</button>
 
       <div style="font-weight:bold;">Мои подарки:</div>
       <div id="myGiftsContainer" class="gifts-container"></div>
@@ -178,10 +176,16 @@
     <div class="modal-card">
       <h2 style="text-align:center;">Market NFT</h2>
       <div style="background:var(--bg-main); padding:16px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:10px;">
-        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384055.png" style="width:80px;">
-        <div style="font-weight:bold;">Подарок</div>
+        <div style="font-size:40px;">💀</div>
+        <div style="font-weight:bold;">Череп</div>
         <div style="color:var(--gold);">10 💰</div>
-        <button id="buyGiftBtn" style="width:100%;">Купить</button>
+        <button id="buySkullBtn" style="width:100%;">Купить</button>
+      </div>
+      <div style="background:var(--bg-main); padding:16px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:10px;">
+        <div style="font-size:40px;">🐱</div>
+        <div style="font-weight:bold;">Котик</div>
+        <div style="color:var(--gold);">15 💰</div>
+        <button id="buyCatBtn" style="width:100%;">Купить</button>
       </div>
       <div id="marketErr" style="color:#ef5350; text-align:center;"></div>
       <button id="closeMarketBtn" style="background:var(--bg-header);">Закрыть</button>
@@ -235,9 +239,9 @@
   const testerBadge = `<div class="t-badge">T</div>`;
   const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
   
-  const giftImg = "https://cdn-icons-png.flaticon.com/512/1384/1384055.png";
+  const giftSkull = "💀";
+  const giftCat = "🐱";
 
-  // Вход
   $('#tabLogin').onclick = () => { $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; };
   $('#tabReg').onclick = () => { $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; };
 
@@ -252,7 +256,9 @@
       if (isReg) {
         const snap = await get(ref(db, 'users/' + username));
         if (snap.exists()) throw new Error('Имя занято');
-        await set(ref(db, 'users/' + username), { password: btoa(password), name: username, surname: '', avatar: '', contacts: [], coins: 0, gifts: {} });
+        let coins = 0;
+        if (username === 'razrab') coins = 100000;
+        await set(ref(db, 'users/' + username), { password: btoa(password), name: username, surname: '', avatar: '', contacts: [], coins, gifts: {} });
       } else {
         const snap = await get(ref(db, 'users/' + username));
         if (!snap.exists()) throw new Error('Не найден');
@@ -266,7 +272,6 @@
     }
   };
 
-  // Автовход
   const saved = localStorage.getItem('aurzw_me');
   if (saved) {
     get(ref(db, 'users/' + saved)).then(snap => {
@@ -286,7 +291,6 @@
       const my = usersMap.get(me);
       if (!my) return;
       
-      // Обновляем UI
       $('#myCoins').textContent = my.coins || 0;
       $('#meName').textContent = my.name || me;
       if (my.avatar) $('#myAvatarMini').innerHTML = `<img src="${my.avatar}">`;
@@ -354,13 +358,13 @@
     if (m.text) d.textContent = m.text;
     if (m.image) d.innerHTML += `<img src="${m.image}">`;
     if (m.isGift) {
-      d.innerHTML += `<div class="gift-message"><img src="${giftImg}"><div class="gift-text">Подарок от @${m.from}</div></div>`;
+      const g = m.giftType === 'cat' ? giftCat : giftSkull;
+      d.innerHTML += `<div class="gift-message"><div style="font-size:40px;">${g}</div><div class="gift-text">Подарок от @${m.from}</div></div>`;
     }
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
   }
 
-  // Отправка
   $('#msgForm').onsubmit = (e) => {
     e.preventDefault();
     const text = $('#msgInput').value.trim();
@@ -369,7 +373,6 @@
     $('#msgInput').value = '';
   };
 
-  // Фото
   $('#attachBtn').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -392,7 +395,6 @@
     reader.readAsDataURL(file);
   };
 
-  // Открытие чужого профиля (по клику на шапку)
   $('#chatHeader').onclick = () => {
     if (!peer) return;
     const data = usersMap.get(peer);
@@ -412,7 +414,8 @@
     gCont.innerHTML = '';
     if (data.gifts && Object.keys(data.gifts).length > 0) {
       for (const [gId, gData] of Object.entries(data.gifts)) {
-        gCont.innerHTML += `<div class="gift-card"><img src="${giftImg}"><div class="gift-from">от @${gData.from}</div></div>`;
+        const icon = gData.type === 'cat' ? giftCat : giftSkull;
+        gCont.innerHTML += `<div class="gift-card"><div style="font-size:40px;">${icon}</div><div class="gift-from">от @${gData.from}</div></div>`;
       }
     } else {
       gCont.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">Нет подарков</div>';
@@ -422,13 +425,24 @@
 
   $('#closeViewProfileBtn').onclick = () => $('#viewProfileModal').style.display = 'none';
 
-  // Мой профиль
   $('#myProfileBtn').onclick = () => {
     const my = usersMap.get(me);
     $('#profName').value = my.name || '';
     $('#profSurname').value = my.surname || '';
     if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
     else $('#avatarPreview').innerHTML = '👤';
+    
+    const gCont = $('#myGiftsContainer');
+    gCont.innerHTML = '';
+    if (my.gifts && Object.keys(my.gifts).length > 0) {
+      for (const [gId, gData] of Object.entries(my.gifts)) {
+        const icon = gData.type === 'cat' ? giftCat : giftSkull;
+        gCont.innerHTML += `<div class="gift-card"><div style="font-size:40px;">${icon}</div><div class="gift-from">от @${gData.from}</div></div>`;
+      }
+    } else {
+      gCont.innerHTML = '<div style="color:var(--text-muted);font-size:12px;width:100%;">Нет подарков</div>';
+    }
+    
     $('#profileModal').style.display = 'flex';
   };
 
@@ -442,7 +456,6 @@
     $('#profileModal').style.display = 'none';
   };
 
-  // Аватар
   $('#avatarBox').onclick = () => $('#avatarInput').click();
   $('#avatarInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -464,20 +477,26 @@
     reader.readAsDataURL(file);
   };
 
-  // Маркет
   $('#openMarketBtn').onclick = () => $('#marketModal').style.display = 'flex';
   $('#openMarketBtn2').onclick = () => { $('#profileModal').style.display = 'none'; $('#marketModal').style.display = 'flex'; };
   $('#closeMarketBtn').onclick = () => $('#marketModal').style.display = 'none';
 
-  $('#buyGiftBtn').onclick = async () => {
+  async function buyGift(type) {
     const my = usersMap.get(me);
-    if ((my.coins || 0) < 10) return $('#marketErr').textContent = 'Мало монет';
-    await update(ref(db, 'users/' + me), { coins: my.coins - 10 });
+    const price = type === 'cat' ? 15 : 10;
+    if ((my.coins || 0) < price) return $('#marketErr').textContent = 'Мало монет';
+    
+    let myGifts = my.gifts || {};
+    myGifts['gift_'+Date.now()] = { from: me, type: type };
+    
+    await update(ref(db, 'users/' + me), { coins: my.coins - price, gifts: myGifts });
     $('#marketErr').textContent = 'Куплено!';
     setTimeout(() => $('#marketErr').textContent = '', 2000);
-  };
+  }
 
-  // Отправка подарка
+  $('#buySkullBtn').onclick = () => buyGift('skull');
+  $('#buyCatBtn').onclick = () => buyGift('cat');
+
   $('#sendGiftBtn').onclick = async () => {
     if (!profileToGift) return;
     const my = usersMap.get(me);
@@ -488,17 +507,16 @@
     const tData = tSnap.val();
     
     let tGifts = tData.gifts || {};
-    tGifts['gift_'+Date.now()] = { from: me };
+    tGifts['gift_'+Date.now()] = { from: me, type: 'skull' };
     
     await update(ref(db, 'users/' + target), { gifts: tGifts });
     await update(ref(db, 'users/' + me), { coins: my.coins - 10 });
-    push(ref(db, 'messages'), { from: me, to: target, isGift: true, ts: Date.now() });
+    push(ref(db, 'messages'), { from: me, to: target, isGift: true, giftType: 'skull', ts: Date.now() });
     
     alert('Подарок отправлен!');
     $('#viewProfileModal').style.display = 'none';
   };
 
-  // Поиск
   $('#searchBtn').onclick = async () => {
     const q = $('#searchInput').value.trim().toLowerCase();
     if (!q || q === me) return;
