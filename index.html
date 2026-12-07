@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>AURZW</title>
 <style>
-  /* ЦВЕТОВАЯ СХЕМА: Темно-зеленая тема */
   :root {
     --bg-main: #0a1410;
     --bg-panel: #12241c;
@@ -34,7 +33,6 @@
   .card button[type=submit] { padding: 14px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font-size: 16px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 4px; }
   #authErr { color: #ef5350; font-size: 14px; min-height: 20px; text-align: center; }
   
-  /* Главный экран */
   #app { display: none; grid-template-columns: 320px 1fr; height: 100vh; height: 100dvh; width: 100%; position: relative; }
   aside { background: var(--bg-panel); border-right: 1px solid var(--bg-main); display: flex; flex-direction: column; overflow: hidden; width: 100%; }
   
@@ -45,11 +43,9 @@
   .me-info { display: flex; align-items: center; flex: 1; min-width: 0; }
   .me-name { font-size: 16px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   
-  /* Логотип AURZW */
   .logo-area { display: flex; align-items: center; gap: 10px; flex: 1; justify-content: flex-end; }
   .logo-text { font-size: 20px; font-weight: 900; color: var(--accent-hover); letter-spacing: 1px; text-shadow: 0 0 5px rgba(67, 160, 71, 0.5); }
   
-  /* Монетки */
   .coins-badge { display: flex; align-items: center; gap: 4px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 14px; font-weight: bold; }
   .stats-badge { display: flex; align-items: center; gap: 4px; background: rgba(46, 125, 50, 0.2); border: 1px solid var(--accent); color: var(--text-main); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
 
@@ -77,7 +73,6 @@
   #chatHeader { padding: 16px 20px; border-bottom: 1px solid var(--bg-main); font-weight: 500; background: var(--bg-panel); display: flex; align-items: center; gap: 12px; cursor: pointer; flex-shrink: 0; }
   #chatHeader .user-avatar { width: 38px; height: 38px; font-size: 16px; }
   
-  /* Кнопки звонков */
   .call-btns { display: flex; gap: 10px; margin-left: auto; }
   .call-btn { background: rgba(67, 160, 71, 0.2); border: none; color: var(--accent-hover); width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .call-btn:hover { background: var(--accent-hover); color: white; }
@@ -90,9 +85,8 @@
   @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
   .msg { padding: 10px 14px; border-radius: 14px; font-size: 16px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; position: relative; }
-  /* Светло-зеленые сообщения от меня */
   .msg.in  { background: var(--msg-in); border-bottom-left-radius: 4px; }
-  .msg.out { background: #2e7d32; color: #fff; border-bottom-right-radius: 4px; } /* Светло-зеленый оттенок */
+  .msg.out { background: var(--msg-out); color: #fff; border-bottom-right-radius: 4px; }
   .msg img, .msg video { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
   
   .msg-author { font-size: 13px; font-weight: bold; color: var(--accent-hover); margin-bottom: 4px; }
@@ -104,9 +98,7 @@
   .msg-actions { font-size: 12px; color: var(--text-muted); margin-top: 4px; cursor: pointer; display: flex; gap: 10px; }
   .msg-actions span:hover { color: #ef5350; }
 
-  /* Значок Т для @Miks */
   .t-badge { width: 16px; height: 16px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; flex-shrink: 0; border: 1px solid #333; }
-  /* Значок галочки для @razrab */
   .verified-badge { width: 16px; height: 16px; fill: var(--accent-hover); flex-shrink: 0; }
 
   form { display: flex; gap: 8px; padding: 12px 16px; background: var(--bg-panel); align-items: center; flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); position: relative; }
@@ -127,7 +119,6 @@
   .modal-card button { padding: 14px; border-radius: 10px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 16px; }
   #logoutBtnModal { background: #c62828; color: white; }
 
-  /* Звонки */
   #callModal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: 1000; flex-direction: column; }
   #callVideos { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
   #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
@@ -135,7 +126,6 @@
   .call-controls { padding: 30px; display: flex; justify-content: center; gap: 20px; background: rgba(0,0,0,0.8); position: absolute; bottom: 0; width: 100%; }
   .call-end-btn { background: #d32f2f; color: white; width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; }
   
-  /* Входящий звонок */
   #incomingCallModal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
   .incoming-btns { display: flex; gap: 30px; }
   .incoming-btns button { width: 70px; height: 70px; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; color: white; }
@@ -174,9 +164,7 @@
         <div class="me-name" id="meName"></div>
       </div>
       <div class="logo-area">
-        <!-- Статистика для @razrab -->
         <div id="statsBadge" class="stats-badge" style="display:none;">👥 <span id="statsCount">0</span></div>
-        <!-- Монеты -->
         <div class="coins-badge">💰 <span id="myCoins">0</span></div>
         <div class="logo-text">AURZW</div>
       </div>
@@ -199,7 +187,6 @@
       <button id="backBtn">←</button>
       <div id="chatHeaderContent" style="display:flex;align-items:center;gap:12px; flex:1;"></div>
       
-      <!-- Кнопки звонков -->
       <div class="call-btns" id="callBtns" style="display:none;">
         <button class="call-btn" id="audioCallBtn" title="Аудиозвонок">📞</button>
         <button class="call-btn" id="videoCallBtn" title="Видеозвонок">📹</button>
@@ -274,7 +261,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ЗВОНКА -->
   <div id="callModal">
     <div id="callVideos">
       <video id="remoteVideo" autoplay playsinline></video>
@@ -285,7 +271,6 @@
     </div>
   </div>
 
-  <!-- ВХОДЯЩИЙ ЗВОНОК -->
   <div id="incomingCallModal">
     <h1 style="color: white; font-size: 28px;" id="incomingCallTitle">Входящий звонок...</h1>
     <div class="incoming-btns">
@@ -298,7 +283,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getDatabase, ref, push, onChildAdded, set, get, onValue, update, remove, onValue as onVal } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  import { getDatabase, ref, push, onChildAdded, set, get, onValue, update, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC8JSPKoofqlqdg5ie3-7kBoD7uTpPxufI",
@@ -331,7 +316,6 @@
   const miksBadge = `<div class="t-badge" title="Miks">T</div>`;
   const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6 1.4 1.4-9 9z"/></svg>`;
 
-  // --- АВТОРИЗАЦИЯ ---
   $('#tabLogin').onclick = () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authSubmit').textContent = 'Войти'; $('#authErr').textContent = ''; };
   $('#tabReg').onclick = () => { authMode = 'register'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authSubmit').textContent = 'Создать аккаунт'; $('#authErr').textContent = ''; };
 
@@ -373,11 +357,17 @@
       snapshot.forEach(child => { usersMap.set(child.key, child.val()); });
       
       const myData = allUsers[me];
+      
+      // АВТОМАТИЧЕСКАЯ ВЫДАЧА 100000 МОНЕТ ДЛЯ RAZRAB
+      if (me === TARGET_RAZRAB && (!myData.coins || myData.coins < 100000)) {
+        update(ref(db, 'users/' + me), { coins: 100000 });
+        myData.coins = 100000;
+      }
+
       updateMyProfileUI(myData);
       myContacts = myData.contacts || [];
       myChats = myData.chats || [];
       
-      // Показываем статистику только @razrab
       if (me === TARGET_RAZRAB) {
         $('#statsBadge').style.display = 'flex';
         $('#statsCount').textContent = Object.keys(allUsers).length;
@@ -521,7 +511,7 @@
       if (id === TARGET_RAZRAB && data.verified) badge = verifiedSVG;
       avatarHtml = data.avatar ? `<img src="${data.avatar}">` : `<div style="color:#fff">${displayName[0].toUpperCase()}</div>`;
       subtext = `@${id}`;
-      $('#callBtns').style.display = 'flex'; // Показываем кнопки звонка только для личных чатов
+      $('#callBtns').style.display = 'flex';
     } else {
       const g = groupsMap.get(id);
       displayName = g.title;
@@ -745,13 +735,11 @@
     closeRecorder();
   };
 
-  // --- ЗВОНКИ (WebRTC) ---
-  // Упрощенная логика для демонстрации звонков
+  // --- ЗВОНКИ ---
   let peerConnection = null;
   let localStream = null;
   let isCallActive = false;
   let currentCallType = 'audio';
-
   const servers = { iceServers: [{ urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }] };
 
   $('#audioCallBtn').onclick = () => startCall('audio');
@@ -767,59 +755,32 @@
     try {
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
       $('#localVideo').srcObject = localStream;
-      
-      // Отправляем сигнал звонка в Firebase
       const callId = 'call_' + Date.now();
-      await set(ref(db, 'calls/' + callId), {
-        from: me, to: peer, type, status: 'ringing', timestamp: Date.now()
-      });
+      await set(ref(db, 'calls/' + callId), { from: me, to: peer, type, status: 'ringing', timestamp: Date.now() });
       
-      // Слушаем ответ (принят/отклонен)
       onValue(ref(db, 'calls/' + callId), (snapshot) => {
         const callData = snapshot.val();
         if (!callData) return;
-        if (callData.status === 'accepted') {
-          // Создаем соединение
-          createConnection(callId, true);
-        } else if (callData.status === 'declined') {
-          endCall(); alert('Звонок отклонен');
-        }
+        if (callData.status === 'accepted') { createConnection(callId, true); }
+        else if (callData.status === 'declined') { endCall(); alert('Звонок отклонен'); }
       });
-
-    } catch (err) {
-      alert('Нет доступа к камере/микрофону');
-      endCall();
-    }
+    } catch (err) { alert('Нет доступа к камере/микрофону'); endCall(); }
   }
 
   function createConnection(callId, isCaller) {
     peerConnection = new RTCPeerConnection(servers);
-    
     localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+    peerConnection.ontrack = (event) => { $('#remoteVideo').srcObject = event.streams[0]; };
+    peerConnection.onicecandidate = (event) => { if (event.candidate) push(ref(db, `calls/${callId}/candidates`), event.candidate.toJSON()); };
     
-    peerConnection.ontrack = (event) => {
-      $('#remoteVideo').srcObject = event.streams[0];
-    };
-    
-    // Слушаем ICE кандидатов
-    peerConnection.onicecandidate = (event) => {
-      if (event.candidate) {
-        push(ref(db, `calls/${callId}/candidates`), event.candidate.toJSON());
-      }
-    };
-    
-    // Обмен SDP
     if (isCaller) {
       peerConnection.createOffer().then(offer => {
         peerConnection.setLocalDescription(offer);
         update(ref(db, 'calls/' + callId), { offer: offer });
       });
-      // Слушаем ответ
       onValue(ref(db, 'calls/' + callId + '/answer'), (snapshot) => {
         const answer = snapshot.val();
-        if (answer && !peerConnection.currentRemoteDescription) {
-          peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
-        }
+        if (answer && !peerConnection.currentRemoteDescription) peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
       });
     } else {
       onValue(ref(db, 'calls/' + callId + '/offer'), (snapshot) => {
@@ -833,25 +794,19 @@
         }
       });
     }
-    
-    // Слушаем ICE кандидатов собеседника
     onChildAdded(ref(db, `calls/${callId}/candidates`), (snapshot) => {
-      const candidate = snapshot.val();
-      peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+      peerConnection.addIceCandidate(new RTCIceCandidate(snapshot.val()));
     });
   }
 
-  // Слушаем входящие звонки
   onChildAdded(ref(db, 'calls'), (snapshot) => {
     const call = snapshot.val();
     const callId = snapshot.key;
     if (call.to === me && call.status === 'ringing') {
-      // Показываем окно входящего звонка
       $('#incomingCallTitle').textContent = `Входящий ${call.type === 'video' ? 'видео' : 'аудио'} звонок от @${call.from}`;
       $('#incomingCallModal').style.display = 'flex';
       $('#incomingCallModal').dataset.callId = callId;
       $('#incomingCallModal').dataset.callType = call.type;
-      $('#incomingCallModal').dataset.from = call.from;
     }
   });
 
@@ -862,7 +817,6 @@
     $('#callModal').style.display = 'flex';
     $('#localVideo').style.display = callType === 'video' ? 'block' : 'none';
     $('#remoteVideo').style.display = callType === 'video' ? 'block' : 'none';
-    
     try {
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callType === 'video' });
       $('#localVideo').srcObject = localStream;
@@ -894,7 +848,6 @@
       $('#profSurname').value = my.surname || '';
       $('#profUsername').value = me;
       $('#profNewPass').value = '';
-
       if (my.avatar) $('#avatarPreview').innerHTML = `<img src="${my.avatar}">`;
       else $('#avatarPreview').innerHTML = '👤';
       $('#profileModal').style.display = 'flex';
@@ -927,7 +880,6 @@
     const name = $('#profName').value.trim(); const surname = $('#profSurname').value.trim();
     const newUsername = $('#profUsername').value.trim().toLowerCase();
     const newPass = $('#profNewPass').value;
-
     if (!newUsername) return $('#profErr').textContent = 'Юзернейм не может быть пустым';
     $('#saveProfileBtn').textContent = 'Сохранение...'; $('#profErr').textContent = '';
 
@@ -938,10 +890,8 @@
       if (newUsername !== me) {
         const newRef = ref(db, 'users/' + newUsername); const snap = await get(newRef);
         if (snap.exists()) throw new Error('Этот юзернейм уже занят');
-
         const myRef = ref(db, 'users/' + me); const mySnap = await get(myRef); const myData = mySnap.val();
         await set(newRef, { ...myData, ...updates });
-
         const msgRef = ref(db, 'messages'); const msgSnap = await get(msgRef);
         if (msgSnap.exists()) {
           const msgUpdates = {};
@@ -952,7 +902,6 @@
           });
           if (Object.keys(msgUpdates).length > 0) await update(ref(db), msgUpdates);
         }
-
         const allUsersSnap = await get(ref(db, 'users')); const contactUpdates = {};
         allUsersSnap.forEach(child => {
           const u = child.val();
@@ -962,7 +911,6 @@
           }
         });
         if(Object.keys(contactUpdates).length > 0) await update(ref(db), contactUpdates);
-
         await remove(myRef); localStorage.setItem('me', newUsername); me = newUsername; location.reload(); 
       } else {
         await update(ref(db, 'users/' + me), updates);
@@ -1013,4 +961,4 @@
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-  </html>
+        </html>
