@@ -66,7 +66,7 @@
   .msg.out { align-self: flex-end; background: var(--msg-out); }
   .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
   .gift-message { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); margin-top: 5px; }
-  .gift-message img { width: 80px; height: 80px; object-fit: contain; }
+  .gift-message .gift-icon { font-size: 40px; }
   .gift-message .gift-text { font-size: 12px; color: var(--gold); margin-top: 6px; font-weight: bold; }
 
   form { display: flex; gap: 8px; padding: 12px 16px; background: var(--bg-panel); align-items: center; flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -87,7 +87,7 @@
   
   .gifts-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
   .gift-card { background: var(--bg-main); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; width: 80px; }
-  .gift-card img { width: 50px; height: 50px; object-fit: contain; }
+  .gift-card .gift-icon { font-size: 40px; }
   .gift-card .gift-from { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; }
 
   .t-badge { width: 18px; height: 18px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
@@ -303,6 +303,12 @@
     onChildAdded(ref(db, 'messages'), (snap) => {
       const m = snap.val();
       m.id = snap.key;
+      // Автоматически добавляем чат, если его нет
+      const chatId = m.from === me ? m.to : m.from;
+      if (!myContacts.includes(chatId)) {
+        myContacts.push(chatId);
+        update(ref(db, 'users/' + me), { contacts: myContacts });
+      }
       if ((m.from === me && m.to === peer) || (m.from === peer && m.to === me)) {
         appendMessage(m);
       }
@@ -359,7 +365,7 @@
     if (m.image) d.innerHTML += `<img src="${m.image}">`;
     if (m.isGift) {
       const g = m.giftType === 'cat' ? giftCat : giftSkull;
-      d.innerHTML += `<div class="gift-message"><div style="font-size:40px;">${g}</div><div class="gift-text">Подарок от @${m.from}</div></div>`;
+      d.innerHTML += `<div class="gift-message"><div class="gift-icon">${g}</div><div class="gift-text">Подарок от @${m.from}</div></div>`;
     }
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
@@ -415,7 +421,7 @@
     if (data.gifts && Object.keys(data.gifts).length > 0) {
       for (const [gId, gData] of Object.entries(data.gifts)) {
         const icon = gData.type === 'cat' ? giftCat : giftSkull;
-        gCont.innerHTML += `<div class="gift-card"><div style="font-size:40px;">${icon}</div><div class="gift-from">от @${gData.from}</div></div>`;
+        gCont.innerHTML += `<div class="gift-card"><div class="gift-icon">${icon}</div><div class="gift-from">от @${gData.from}</div></div>`;
       }
     } else {
       gCont.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">Нет подарков</div>';
@@ -437,7 +443,7 @@
     if (my.gifts && Object.keys(my.gifts).length > 0) {
       for (const [gId, gData] of Object.entries(my.gifts)) {
         const icon = gData.type === 'cat' ? giftCat : giftSkull;
-        gCont.innerHTML += `<div class="gift-card"><div style="font-size:40px;">${icon}</div><div class="gift-from">от @${gData.from}</div></div>`;
+        gCont.innerHTML += `<div class="gift-card"><div class="gift-icon">${icon}</div><div class="gift-from">от @${gData.from}</div></div>`;
       }
     } else {
       gCont.innerHTML = '<div style="color:var(--text-muted);font-size:12px;width:100%;">Нет подарков</div>';
@@ -539,4 +545,4 @@
 
 </script>
 </body>
-        </html>
+  </html>
