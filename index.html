@@ -6,176 +6,111 @@
 <title>Messenger</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #0f172a; color: #e2e8f0; height: 100vh; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; height: 100vh; overflow: hidden; }
   .hidden { display: none !important; }
-
-  /* Auth */
   #auth { height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .auth-card { width: 100%; max-width: 380px; background: #1e293b; border-radius: 16px;
-    padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .auth-card { width: 100%; max-width: 380px; background: #1e293b; border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
   .auth-card p.sub { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
-  .auth-card input { width: 100%; padding: 12px 14px; margin-bottom: 12px; background: #0f172a;
-    border: 1px solid #475569; border-radius: 10px; color: #e2e8f0; font-size: 14px; outline: none; }
+  .auth-card input { width: 100%; padding: 12px 14px; margin-bottom: 12px; background: #0f172a; border: 1px solid #475569; border-radius: 10px; color: #e2e8f0; font-size: 14px; outline: none; }
   .auth-card input:focus { border-color: #6366f1; }
-  .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #6366f1;
-    color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #6366f1; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
   .btn-primary:hover { background: #4f46e5; }
   .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
   .switch { text-align: center; margin-top: 16px; font-size: 13px; color: #94a3b8; }
   .switch a { color: #6366f1; cursor: pointer; }
   .err { color: #ef4444; font-size: 13px; margin-bottom: 10px; min-height: 18px; line-height: 1.3; }
-
-  /* App */
   #app { height: 100vh; display: flex; }
-  .sidebar { width: 320px; background: #1e293b; border-right: 1px solid #475569;
-    display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar { width: 320px; background: #1e293b; border-right: 1px solid #475569; display: flex; flex-direction: column; flex-shrink: 0; }
   .sidebar-head { padding: 14px; border-bottom: 1px solid #475569; display: flex; align-items: center; gap: 10px; cursor: pointer; }
   .sidebar-head:hover { background: #334155; }
-  .me-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
-    background: #475569; display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 15px; overflow: hidden; }
+  .me-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; background: #475569; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; overflow: hidden; }
   .me-avatar img, .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
   .me-name { font-weight: 600; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
-  .icon-btn { background: transparent; border: none; color: #94a3b8; font-size: 18px;
-    padding: 6px; border-radius: 8px; cursor: pointer; }
+  .icon-btn { background: transparent; border: none; color: #94a3b8; font-size: 18px; padding: 6px; border-radius: 8px; cursor: pointer; }
   .icon-btn:hover { background: #334155; color: #e2e8f0; }
   .search-wrap { padding: 10px 14px; border-bottom: 1px solid #475569; }
-  .search-wrap input { width: 100%; padding: 9px 12px; background: #0f172a; border: 1px solid #475569;
-    border-radius: 20px; color: #e2e8f0; font-size: 13px; outline: none; }
+  .search-wrap input { width: 100%; padding: 9px 12px; background: #0f172a; border: 1px solid #475569; border-radius: 20px; color: #e2e8f0; font-size: 13px; outline: none; }
   .list { flex: 1; overflow-y: auto; }
-  .list-item { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer;
-    border-bottom: 1px solid rgba(71,85,105,.4); }
+  .list-item { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; border-bottom: 1px solid rgba(71,85,105,.4); }
   .list-item:hover, .list-item.active { background: #334155; }
-  .avatar-sm { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: #475569;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; overflow: hidden; }
+  .avatar-sm { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: #475569; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; overflow: hidden; }
   .list-item .info { flex: 1; min-width: 0; }
   .list-item .info b { display: flex; align-items: center; gap: 4px; font-size: 14px; }
-  .list-item .info span { display: block; font-size: 12px; color: #94a3b8;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-item .info span { display: block; font-size: 12px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .empty-hint { padding: 20px 14px; color: #94a3b8; font-size: 13px; text-align: center; }
-
-  /* Chat */
   .chat { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
-  .chat-head { padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #475569;
-    display: flex; align-items: center; gap: 10px; }
+  .chat-head { padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #475569; display: flex; align-items: center; gap: 10px; }
   .chat-head-info { cursor: pointer; flex: 1; }
   .chat-head-info:hover h2 { color: #6366f1; }
   .chat-head h2 { font-size: 15px; font-weight: 600; transition: color .2s; display: flex; align-items: center; gap: 6px; }
   .chat-head small { color: #94a3b8; font-size: 12px; }
   .back-btn { display: none; }
-  
   .chat-actions { display: flex; gap: 8px; }
   .chat-actions button { background: transparent; border: none; color: #6366f1; font-size: 20px; cursor: pointer; padding: 4px; }
   .chat-actions button:hover { color: #4f46e5; }
-
-  #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column;
-    gap: 8px; background: #0f172a; }
-  .msg { max-width: 75%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4;
-    word-wrap: break-word; }
+  #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #0f172a; }
+  .msg { max-width: 75%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
   .msg.me { align-self: flex-end; background: #6366f1; color: #fff; border-bottom-right-radius: 4px; }
   .msg.other { align-self: flex-start; background: #334155; border-bottom-left-radius: 4px; }
   .msg .time { display: block; font-size: 10px; opacity: .65; margin-top: 3px; text-align: right; }
-  
   .msg audio, .msg video { max-width: 240px; width: 100%; margin-top: 2px; border-radius: 8px; }
   .msg img { max-width: 240px; border-radius: 8px; margin-top: 2px; display: block; }
   .video-circle { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 3px solid #6366f1; }
   .msg.me .video-circle { border-color: #fff; }
-
-  .placeholder { flex: 1; display: flex; align-items: center; justify-content: center;
-    color: #94a3b8; font-size: 14px; text-align: center; padding: 20px; }
-
-  /* Composer */
-  .composer { padding: 12px; background: #1e293b; border-top: 1px solid #475569;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .composer input[type=text] { flex: 1; padding: 11px 16px; border: none; border-radius: 22px;
-    background: #0f172a; color: #e2e8f0; font-size: 14px; outline: none; min-width: 100px; }
-  .composer .btn-circle { width: 40px; height: 40px; border: none; border-radius: 50%; background: #334155;
-    color: #fff; font-size: 16px; flex-shrink: 0; display: flex; align-items: center;
-    justify-content: center; cursor: pointer; transition: background .2s; }
+  .placeholder { flex: 1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 14px; text-align: center; padding: 20px; }
+  .composer { padding: 12px; background: #1e293b; border-top: 1px solid #475569; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .composer input[type=text] { flex: 1; padding: 11px 16px; border: none; border-radius: 22px; background: #0f172a; color: #e2e8f0; font-size: 14px; outline: none; min-width: 100px; }
+  .composer .btn-circle { width: 40px; height: 40px; border: none; border-radius: 50%; background: #334155; color: #fff; font-size: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s; }
   .composer .btn-circle:hover { background: #475569; }
   .composer .btn-send { background: #6366f1; width: 44px; height: 44px; font-size: 17px; }
   .composer .btn-send:hover { background: #4f46e5; }
   .composer .recording { background: #ef4444; animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)} 50%{box-shadow:0 0 0 10px rgba(239,68,68,0)} }
-
-  /* Modals */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex;
-    align-items: center; justify-content: center; z-index: 100; padding: 20px; }
-  .modal { background: #1e293b; border-radius: 16px; padding: 24px; width: 100%; max-width: 400px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.6); max-height: 90vh; overflow-y: auto; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal { background: #1e293b; border-radius: 16px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.6); max-height: 90vh; overflow-y: auto; }
   .modal h3 { margin-bottom: 16px; font-size: 18px; }
   .modal label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; margin-top: 12px; }
-  .modal input { width: 100%; padding: 10px 12px; background: #0f172a; border: 1px solid #475569;
-    border-radius: 8px; color: #e2e8f0; font-size: 14px; outline: none; }
+  .modal input { width: 100%; padding: 10px 12px; background: #0f172a; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; font-size: 14px; outline: none; }
   .modal input:focus { border-color: #6366f1; }
   .modal .btn-primary { margin-top: 20px; }
-  .modal .btn-secondary { width: 100%; padding: 12px; border: 1px solid #475569; border-radius: 10px;
-    background: transparent; color: #e2e8f0; font-size: 15px; margin-top: 10px; cursor: pointer; }
+  .modal .btn-secondary { width: 100%; padding: 12px; border: 1px solid #475569; border-radius: 10px; background: transparent; color: #e2e8f0; font-size: 15px; margin-top: 10px; cursor: pointer; }
   .modal .btn-secondary:hover { background: #334155; }
   .modal .err { margin-top: 10px; }
-  
-  /* Profile View */
   .profile-view { text-align: center; }
-  .profile-avatar-big { width: 100px; height: 100px; border-radius: 50%; background: #475569;
-    margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
-    font-size: 36px; font-weight: 700; overflow: hidden; position: relative; cursor: pointer; }
+  .profile-avatar-big { width: 100px; height: 100px; border-radius: 50%; background: #475569; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; overflow: hidden; position: relative; cursor: pointer; }
   .profile-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-avatar-big .overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5);
-    display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; font-size: 24px; }
+  .profile-avatar-big .overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; font-size: 24px; }
   .profile-avatar-big:hover .overlay { opacity: 1; }
   .profile-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .profile-username { color: #6366f1; font-size: 14px; margin-bottom: 20px; }
-
-  .verified-badge {
-    display: inline-flex; align-items: center; justify-content: center;
-    color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; font-weight: bold;
-  }
+  .verified-badge { display: inline-flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; font-weight: bold; }
   .verified-badge.red { background: #ef4444; }
   .verified-badge.blue { background: #3b82f6; }
   .verified-badge.big { width: 24px; height: 24px; font-size: 14px; }
-
-  /* Звонки */
-  #callOverlay { position: fixed; inset: 0; background: #0f172a; z-index: 1000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #callOverlay { position: fixed; inset: 0; background: #0f172a; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .call-header { position: absolute; top: 20px; left: 20px; display: flex; align-items: center; gap: 10px; font-size: 18px; }
-  #localVideo { position: absolute; bottom: 100px; right: 20px; width: 120px; height: 160px;
-    background: #000; border-radius: 12px; object-fit: cover; z-index: 2; border: 2px solid #475569; }
+  #localVideo { position: absolute; bottom: 100px; right: 20px; width: 120px; height: 160px; background: #000; border-radius: 12px; object-fit: cover; z-index: 2; border: 2px solid #475569; }
   #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
   #audioOnlyView { display: flex; flex-direction: column; align-items: center; }
-  .call-avatar { width: 120px; height: 120px; border-radius: 50%; background: #475569; display: flex;
-    align-items: center; justify-content: center; font-size: 48px; margin-bottom: 20px; overflow: hidden; }
+  .call-avatar { width: 120px; height: 120px; border-radius: 50%; background: #475569; display: flex; align-items: center; justify-content: center; font-size: 48px; margin-bottom: 20px; overflow: hidden; }
   .call-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .call-name { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
   .call-status { color: #94a3b8; margin-bottom: 40px; }
   .call-controls { position: absolute; bottom: 30px; display: flex; gap: 20px; z-index: 3; }
-  .call-btn { width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .call-btn { width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; }
   .call-btn.end { background: #ef4444; }
   .call-btn.end:hover { background: #dc2626; }
-
-  /* Запись видеокружка */
-  #circleRecorder { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #circleRecorder { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #circleVideo { width: 250px; height: 250px; border-radius: 50%; object-fit: cover; border: 4px solid #6366f1; background: #000; }
   #circleControls { margin-top: 30px; display: flex; gap: 20px; align-items: center; }
   #circleTimer { font-size: 20px; font-weight: bold; margin-bottom: 20px; }
   .circle-btn { width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; color: #fff; display: flex; align-items: center; justify-content: center; }
-
-  @media (max-width: 700px) {
-    .sidebar { width: 100%; }
-    .chat { display: none; }
-    body.chat-open .sidebar { display: none; }
-    body.chat-open .chat { display: flex; }
-    .back-btn { display: inline-flex; }
-    #localVideo { bottom: 80px; right: 10px; width: 80px; height: 120px; }
-  }
+  @media (max-width: 700px) { .sidebar { width: 100%; } .chat { display: none; } body.chat-open .sidebar { display: none; } body.chat-open .chat { display: flex; } .back-btn { display: inline-flex; } #localVideo { bottom: 80px; right: 10px; width: 80px; height: 120px; } }
 </style>
 </head>
 <body>
 
-<!-- AUTH -->
 <div id="auth">
   <div class="auth-card">
     <h1 id="authTitle">Вход</h1>
@@ -184,14 +119,10 @@
     <input id="username" type="text" placeholder="Юзернейм (латиница)" autocomplete="username" />
     <input id="password" type="password" placeholder="Пароль (мин. 6 символов)" autocomplete="current-password" />
     <button class="btn-primary" id="authBtn">Войти</button>
-    <div class="switch">
-      <span id="switchText">Нет аккаунта?</span>
-      <a id="switchLink">Зарегистрироваться</a>
-    </div>
+    <div class="switch"><span id="switchText">Нет аккаунта?</span> <a id="switchLink">Зарегистрироваться</a></div>
   </div>
 </div>
 
-<!-- APP -->
 <div id="app" class="hidden">
   <aside class="sidebar">
     <div class="sidebar-head" id="myProfileBtn">
@@ -199,29 +130,20 @@
       <div class="me-name" id="meName">—</div>
       <button class="icon-btn" id="logoutBtn" title="Выйти" onclick="event.stopPropagation()">⎋</button>
     </div>
-    <div class="search-wrap">
-      <input id="searchInput" type="text" placeholder="Поиск по юзернейму..." />
-    </div>
+    <div class="search-wrap"><input id="searchInput" type="text" placeholder="Поиск по юзернейму..." /></div>
     <div class="list" id="chatList"></div>
   </aside>
   <main class="chat">
     <div class="chat-head">
       <button class="icon-btn back-btn" id="backBtn">←</button>
-      <div class="chat-head-info" id="peerProfileBtn">
-        <h2 id="chatTitle">Выбери чат</h2>
-        <small id="chatSub">найди пользователя через поиск</small>
-      </div>
-      <div class="chat-actions" id="chatActions" style="display:none;">
-        <button id="audioCallBtn" title="Аудиозвонок">📞</button>
-        <button id="videoCallBtn" title="Видеозвонок">📹</button>
-      </div>
+      <div class="chat-head-info" id="peerProfileBtn"><h2 id="chatTitle">Выбери чат</h2><small id="chatSub">найди пользователя через поиск</small></div>
+      <div class="chat-actions" id="chatActions" style="display:none;"><button id="audioCallBtn" title="Аудиозвонок">📞</button><button id="videoCallBtn" title="Видеозвонок">📹</button></div>
     </div>
     <div id="messages"></div>
     <div class="placeholder" id="placeholder">Выбери собеседника слева или найди нового 👈</div>
     <form class="composer hidden" id="composer">
       <button type="button" class="btn-circle" id="attachBtn" title="Прикрепить файл">📎</button>
       <input type="file" id="fileInput" accept="image/*,video/*" style="display:none">
-      
       <button type="button" class="btn-circle" id="circleBtn" title="Видеосообщение">⭕</button>
       <button type="button" class="btn-circle" id="micBtn" title="Голосовое">🎤</button>
       <input type="text" id="msgInput" placeholder="Сообщение..." autocomplete="off" />
@@ -230,16 +152,10 @@
   </main>
 </div>
 
-<!-- MODAL -->
-<div id="modalOverlay" class="modal-overlay hidden">
-  <div class="modal" id="modalContent"></div>
-</div>
+<div id="modalOverlay" class="modal-overlay hidden"><div class="modal" id="modalContent"></div></div>
 
-<!-- ЗВОНКИ -->
 <div id="callOverlay" class="hidden">
-  <div class="call-header">
-    <span id="callTypeIcon">📞</span> <span id="callTypeText">Аудиозвонок</span>
-  </div>
+  <div class="call-header"><span id="callTypeIcon">📞</span> <span id="callTypeText">Аудиозвонок</span></div>
   <div id="audioOnlyView" class="hidden">
     <div class="call-avatar" id="callAvatar"></div>
     <div class="call-name" id="callPeerName">Имя</div>
@@ -247,13 +163,9 @@
   </div>
   <video id="localVideo" autoplay playsinline muted class="hidden"></video>
   <video id="remoteVideo" autoplay playsinline class="hidden"></video>
-  
-  <div class="call-controls">
-    <button class="call-btn end" id="endCallBtn">📵</button>
-  </div>
+  <div class="call-controls"><button class="call-btn end" id="endCallBtn">📵</button></div>
 </div>
 
-<!-- ЗАПИСЬ ВИДЕОКРУЖКА -->
 <div id="circleRecorder" class="hidden">
   <div id="circleTimer">00:00</div>
   <video id="circleVideo" autoplay playsinline muted></video>
@@ -264,7 +176,6 @@
   </div>
 </div>
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -281,23 +192,20 @@ const firebaseConfig = {
   appId: "1:719773454393:web:d3e36f5756de9bdea9fde8"
 };
 
+const IMGBB_API_KEY = '4efa38ad8c6c0d03da1a4e353ac5ea62';
+
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-/* ===================== STATE ===================== */
 const state = {
-  me: null, peer: null,
-  unsubMessages: null, unsubChats: null,
+  me: null, peer: null, unsubMessages: null, unsubChats: null,
   mediaRecorder: null, chunks: [], recording: false,
-  
   pc: null, localStream: null, callDocId: null, callUnsub: null,
   isCaller: false, callType: null, incomingCallUnsub: null, incomingPromptOpen: false,
-  
   circleRecorder: null, circleChunks: [], circleInterval: null, circleTime: 0
 };
 
-/* ===================== DOM ===================== */
 const $ = id => document.getElementById(id);
 const authEl = $('auth'), appEl = $('app');
 const authTitle = $('authTitle'), authErr = $('authErr'), authBtn = $('authBtn');
@@ -313,47 +221,24 @@ const attachBtn = $('attachBtn'), fileInput = $('fileInput');
 
 let authMode = 'login';
 
-/* ===================== БЕЙДЖИ И АВАТАРКИ ===================== */
-const COLA_USERNAME = 'cola';
-const PEPSI_USERNAME = 'pepsi';
-
-// Генератор SVG-аватарок (Кола и Пепси)
 function getSvgAvatar(type) {
-  if (type === 'cola') {
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23ef4444"/><path d="M35 25 Q50 15 65 25 L65 35 Q50 25 35 35 Z" fill="%23ffffff"/><rect x="40" y="35" width="20" height="40" rx="4" fill="%23ffffff"/><text x="50" y="62" font-family="Arial" font-size="14" font-weight="bold" fill="%23ef4444" text-anchor="middle">COLA</text></svg>`;
-  }
-  if (type === 'pepsi') {
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%233b82f6"/><path d="M30 40 Q50 20 70 40 L70 45 Q50 25 30 45 Z" fill="%23ffffff"/><rect x="40" y="45" width="20" height="30" fill="%23ffffff"/><circle cx="50" cy="60" r="8" fill="%233b82f6"/><text x="50" y="63" font-family="Arial" font-size="10" font-weight="bold" fill="%23ffffff" text-anchor="middle">P</text></svg>`;
-  }
+  if (type === 'cola') return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23ef4444"/><path d="M35 25 Q50 15 65 25 L65 35 Q50 25 35 35 Z" fill="%23ffffff"/><rect x="40" y="35" width="20" height="40" rx="4" fill="%23ffffff"/><text x="50" y="62" font-family="Arial" font-size="14" font-weight="bold" fill="%23ef4444" text-anchor="middle">COLA</text></svg>`;
+  if (type === 'pepsi') return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%233b82f6"/><path d="M30 40 Q50 20 70 40 L70 45 Q50 25 30 45 Z" fill="%23ffffff"/><rect x="40" y="45" width="20" height="30" fill="%23ffffff"/><circle cx="50" cy="60" r="8" fill="%233b82f6"/><text x="50" y="63" font-family="Arial" font-size="10" font-weight="bold" fill="%23ffffff" text-anchor="middle">P</text></svg>`;
   return '';
 }
 
-// Проверка на админа/спец. пользователя
 function getSpecialBadge(user, isBig = false) {
   if (!user || !user.username) return '';
   const uname = user.username.toLowerCase();
-  if (uname === COLA_USERNAME) return `<span class="verified-badge red ${isBig ? 'big' : ''}" title="Админ">✔</span>`;
-  if (uname === PEPSI_USERNAME) return `<span class="verified-badge blue ${isBig ? 'big' : ''}" title="Пепси">✔</span>`;
+  if (uname === 'cola') return `<span class="verified-badge red ${isBig ? 'big' : ''}">✔</span>`;
+  if (uname === 'pepsi') return `<span class="verified-badge blue ${isBig ? 'big' : ''}">✔</span>`;
   return '';
 }
 
-/* ===================== HELPERS ===================== */
-function getInitials(u) {
-  if (u.firstName) return (u.firstName[0] + (u.lastName ? u.lastName[0] : '')).toUpperCase();
-  return (u.username || '?').slice(0, 1).toUpperCase();
-}
-function getDisplayName(u) {
-  if (u.firstName) return `${u.firstName} ${u.lastName || ''}`.trim();
-  return u.username || 'user';
-}
-function fmtTime(ts) {
-  if (!ts) return '';
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-}
-function escapeHtml(s = '') {
-  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
-}
+function getInitials(u) { return (u.firstName ? u.firstName[0] : (u.username || '?').slice(0, 1)).toUpperCase(); }
+function getDisplayName(u) { return u.firstName ? `${u.firstName} ${u.lastName || ''}`.trim() : (u.username || 'user'); }
+function fmtTime(ts) { const d = ts?.toDate ? ts.toDate() : new Date(ts); return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function escapeHtml(s = '') { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
 function chatIdFor(a, b) { return [a, b].sort().join('_'); }
 function closeModal() { modalOverlay.classList.add('hidden'); modalContent.innerHTML = ''; }
 modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
@@ -362,18 +247,10 @@ function renderAvatar(container, user) {
   container.innerHTML = '';
   if (!user) return;
   const uname = (user.username || '').toLowerCase();
-  
-  if (uname === COLA_USERNAME && !user.photoURL) {
-    const img = document.createElement('img'); img.src = getSvgAvatar('cola'); container.appendChild(img); return;
-  }
-  if (uname === PEPSI_USERNAME && !user.photoURL) {
-    const img = document.createElement('img'); img.src = getSvgAvatar('pepsi'); container.appendChild(img); return;
-  }
-  if (user.photoURL) {
-    const img = document.createElement('img'); img.src = user.photoURL; container.appendChild(img);
-  } else {
-    container.textContent = getInitials(user);
-  }
+  if (uname === 'cola' && !user.photoURL) { const img = document.createElement('img'); img.src = getSvgAvatar('cola'); container.appendChild(img); return; }
+  if (uname === 'pepsi' && !user.photoURL) { const img = document.createElement('img'); img.src = getSvgAvatar('pepsi'); container.appendChild(img); return; }
+  if (user.photoURL) { const img = document.createElement('img'); img.src = user.photoURL; container.appendChild(img); }
+  else { container.textContent = getInitials(user); }
 }
 
 function resizeImage(file, maxSize = 600) {
@@ -394,6 +271,32 @@ function resizeImage(file, maxSize = 600) {
     };
     reader.readAsDataURL(file);
   });
+}
+
+/* ===================== ЗАГРУЗКА ФАЙЛОВ ===================== */
+
+// Для картинок (ImgBB)
+async function uploadImageToImgBB(base64Data) {
+  const base64Clean = base64Data.split(',')[1];
+  const formData = new FormData();
+  formData.append('image', base64Clean);
+
+  const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+  const data = await res.json();
+  if (!data.success) throw new Error('Ошибка загрузки картинки');
+  return data.data.url;
+}
+
+// Для видео и аудио (Catbox)
+async function uploadFileToCatbox(blob, ext) {
+  const formData = new FormData();
+  formData.append('reqtype', 'fileupload');
+  formData.append('fileToUpload', blob, `file.${ext}`);
+
+  const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: formData });
+  const url = await res.text();
+  if (!url.startsWith('https://')) throw new Error('Ошибка загрузки на Catbox. ' + url);
+  return url.trim();
 }
 
 /* ===================== AUTH ===================== */
@@ -423,12 +326,9 @@ async function doAuth() {
     if (authMode === 'register') {
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       await db.collection('users').doc(cred.user.uid).set({
-        username, firstName: '', lastName: '', photoURL: '',
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        username, firstName: '', lastName: '', photoURL: '', createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-    } else {
-      await auth.signInWithEmailAndPassword(email, password);
-    }
+    } else { await auth.signInWithEmailAndPassword(email, password); }
   } catch (e) {
     let errorMsg = e.message;
     if (e.code === 'auth/user-not-found') errorMsg = 'Пользователь не найден';
@@ -436,17 +336,11 @@ async function doAuth() {
     else if (e.code === 'auth/invalid-credential') errorMsg = 'Неверный юзернейм или пароль';
     else if (e.code === 'auth/email-already-in-use') errorMsg = 'Этот юзернейм уже занят';
     authErr.textContent = errorMsg;
-  } finally {
-    authBtn.disabled = false;
-    authBtn.textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
-  }
+  } finally { authBtn.disabled = false; authBtn.textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт'; }
 }
 
 logoutBtn.addEventListener('click', () => {
-  if (state.unsubMessages) state.unsubMessages();
-  if (state.unsubChats) state.unsubChats();
-  if (state.incomingCallUnsub) state.incomingCallUnsub();
-  if (state.callUnsub) state.callUnsub();
+  if (state.unsubMessages) state.unsubMessages(); if (state.unsubChats) state.unsubChats(); if (state.incomingCallUnsub) state.incomingCallUnsub(); if (state.callUnsub) state.callUnsub();
   auth.signOut();
 });
 
@@ -454,10 +348,7 @@ auth.onAuthStateChanged(async user => {
   if (user) {
     const doc = await db.collection('users').doc(user.uid).get();
     const data = doc.exists ? doc.data() : {};
-    state.me = { 
-      uid: user.uid, username: data.username || user.email.split('@')[0],
-      firstName: data.firstName || '', lastName: data.lastName || '', photoURL: data.photoURL || ''
-    };
+    state.me = { uid: user.uid, username: data.username || user.email.split('@')[0], firstName: data.firstName || '', lastName: data.lastName || '', photoURL: data.photoURL || '' };
     authEl.classList.add('hidden'); appEl.classList.remove('hidden');
     updateMyUI(); loadChats(); listenIncomingCalls();
   } else {
@@ -530,9 +421,11 @@ function openEditProfile() {
 
     try {
       let photoURL = state.me.photoURL;
-      if (newAvatarBase64) photoURL = newAvatarBase64;
+      if (newAvatarBase64) {
+        errEl.textContent = 'Загрузка аватарки...';
+        photoURL = await uploadImageToImgBB(newAvatarBase64);
+      }
       
-      // Если меняем юзернейм, проверяем, не занят ли он
       if (username !== state.me.username) {
         const snap = await db.collection('users').where('username', '==', username).get();
         if (!snap.empty) throw new Error('Этот юзернейм уже занят');
@@ -540,22 +433,12 @@ function openEditProfile() {
       
       await db.collection('users').doc(state.me.uid).update({ firstName, lastName, username, photoURL });
       
-      // Принудительно обновляем локальный стейт
       state.me.firstName = firstName; state.me.lastName = lastName;
       state.me.username = username; state.me.photoURL = photoURL;
       
-      // Перерисовываем интерфейс
-      updateMyUI(); 
-      closeModal();
-      
-      // Обновляем чаты, чтобы новый ник появился везде
-      loadChats(); 
-    } catch (e) { 
-      errEl.textContent = e.message; 
-    } 
-    finally { 
-      $('epSave').disabled = false; $('epSave').textContent = 'Сохранить'; 
-    }
+      updateMyUI(); closeModal(); loadChats(); 
+    } catch (e) { errEl.textContent = e.message; } 
+    finally { $('epSave').disabled = false; $('epSave').textContent = 'Сохранить'; }
   });
 
   $('epPasswordBtn').addEventListener('click', () => {
@@ -600,18 +483,12 @@ function loadChats() {
         const data = doc.data();
         const peerId = data.participants.find(id => id !== state.me.uid);
         if (!peerId) continue;
-        
-        // Загружаем актуальные данные собеседника
         const peerDoc = await db.collection('users').doc(peerId).get();
         const pData = peerDoc.exists ? peerDoc.data() : {};
-        
         chats.push({ 
           id: doc.id, peer: { 
-            uid: peerId, 
-            username: pData.username || 'user', 
-            firstName: pData.firstName || '',
-            lastName: pData.lastName || '', 
-            photoURL: pData.photoURL || ''
+            uid: peerId, username: pData.username || 'user', firstName: pData.firstName || '',
+            lastName: pData.lastName || '', photoURL: pData.photoURL || ''
           }, lastMessage: data.lastMessage || '', updatedAt: data.updatedAt || null
         });
       }
@@ -664,7 +541,6 @@ searchInput.addEventListener('input', () => {
 async function openChat(peer) {
   state.peer = peer;
   document.body.classList.add('chat-open');
-  
   chatTitle.innerHTML = getDisplayName(peer) + getSpecialBadge(peer);
   chatSub.textContent = '@' + peer.username;
   placeholder.classList.add('hidden');
@@ -713,15 +589,22 @@ composer.addEventListener('submit', async e => {
 attachBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', async e => {
   const file = e.target.files[0]; if (!file || !state.peer) return;
-  if (file.size > 5 * 1024 * 1024) return alert('Файл больше 5MB!');
-  const reader = new FileReader();
-  reader.onload = async ev => {
-    const base64 = ev.target.result;
-    const isVideo = file.type.startsWith('video');
-    try { await sendMsgToDb({ [isVideo ? 'videoUrl' : 'imageUrl']: base64 }, isVideo ? '🎬 Видео' : '🖼 Фото'); } 
-    catch (err) { alert('Ошибка: ' + err.message); }
-  };
-  reader.readAsDataURL(file);
+  
+  if (file.type.startsWith('image/')) {
+    // Загрузка картинки
+    const base64 = await resizeImage(file, 800);
+    try {
+      const url = await uploadImageToImgBB(base64);
+      await sendMsgToDb({ imageUrl: url }, '🖼 Фото');
+    } catch (err) { alert('Ошибка: ' + err.message); }
+  } else if (file.type.startsWith('video/')) {
+    // Загрузка видео
+    if (file.size > 20 * 1024 * 1024) return alert('Видео больше 20MB!');
+    try {
+      const url = await uploadFileToCatbox(file, file.name.split('.').pop());
+      await sendMsgToDb({ videoUrl: url }, '🎬 Видео');
+    } catch (err) { alert('Ошибка: ' + err.message); }
+  }
   fileInput.value = '';
 });
 
@@ -737,10 +620,12 @@ async function startRecording() {
       stream.getTracks().forEach(t => t.stop());
       const blob = new Blob(state.chunks, { type: 'audio/webm' });
       if (blob.size < 1000) return;
-      if (blob.size > 800000) return alert('Слишком длинное голосовое! (до ~30 сек)');
-      const reader = new FileReader();
-      reader.onload = async ev => { try { await sendMsgToDb({ audioUrl: ev.target.result }, '🎤 Голосовое'); } catch (err) { alert(err.message); } };
-      reader.readAsDataURL(blob);
+      
+      $('micBtn').classList.remove('recording'); $('micBtn').textContent = '🎤';
+      try {
+        const url = await uploadFileToCatbox(blob, 'webm');
+        await sendMsgToDb({ audioUrl: url }, '🎤 Голосовое');
+      } catch (err) { alert('Ошибка отправки: ' + err.message); }
     };
     state.mediaRecorder.start(); state.recording = true;
     $('micBtn').classList.add('recording'); $('micBtn').textContent = '■';
@@ -748,7 +633,7 @@ async function startRecording() {
 }
 function stopRecording() {
   if (!state.mediaRecorder) return;
-  state.recording = false; $('micBtn').classList.remove('recording'); $('micBtn').textContent = '🎤';
+  state.recording = false;
   state.mediaRecorder.stop();
 }
 
@@ -804,22 +689,25 @@ $('recordCircleBtn').addEventListener('click', () => {
   }
 });
 
-$('sendCircleBtn').addEventListener('click', () => {
+$('sendCircleBtn').addEventListener('click', async () => {
   if (!state.circleChunks.length) return;
   const blob = new Blob(state.circleChunks, { type: 'video/webm' });
-  if (blob.size > 1500000) return alert('Видео слишком большое для базы! Запиши поменьше.');
   
-  const reader = new FileReader();
-  reader.onload = async ev => {
-    try { 
-      await sendMsgToDb({ videoUrl: ev.target.result, isCircle: true }, '⭕ Видеосообщение'); 
-      closeCircleRecorder();
-    } catch (err) { alert('Ошибка: ' + err.message); }
-  };
-  reader.readAsDataURL(blob);
+  $('sendCircleBtn').disabled = true;
+  $('sendCircleBtn').textContent = '⏳';
+  
+  try {
+    const url = await uploadFileToCatbox(blob, 'webm');
+    await sendMsgToDb({ videoUrl: url, isCircle: true }, '⭕ Видеосообщение'); 
+    closeCircleRecorder();
+  } catch (err) { 
+    alert('Ошибка отправки видео: ' + err.message); 
+    $('sendCircleBtn').disabled = false;
+    $('sendCircleBtn').textContent = '➤';
+  }
 });
 
-/* ===================== ЗВОНКИ (WebRTC) ===================== */
+/* ===================== ЗВОНКИ (WebRTC + TURN) ===================== */
 $('audioCallBtn').addEventListener('click', () => startCall('audio'));
 $('videoCallBtn').addEventListener('click', () => startCall('video'));
 
@@ -844,7 +732,6 @@ function showCallUI(type, peer) {
 async function startCall(type) {
   if (!state.peer) return;
   state.isCaller = true; state.callType = type;
-  
   const cid = chatIdFor(state.me.uid, state.peer.uid);
   state.callDocId = `call_${cid}_${Date.now()}`;
   
@@ -873,13 +760,11 @@ async function startCall(type) {
       const data = snap.data();
       if (!data) return;
       if (data.status === 'ended') { endCall(); return; }
-      
-      // Ждем ответ от собеседника и применяем его только 1 раз
       if (data.answer && !state.pc.remoteDescription) {
         try {
           await state.pc.setRemoteDescription(new RTCSessionDescription(data.answer));
           $('callStatus').textContent = 'Соединено';
-        } catch (e) { console.error("Ошибка установки удаленного описания:", e); }
+        } catch (e) { console.error("Ошибка:", e); }
       }
     });
     state.callUnsub = unsub;
@@ -889,14 +774,12 @@ async function startCall(type) {
 function listenIncomingCalls() {
   if (state.incomingCallUnsub) state.incomingCallUnsub();
   state.incomingCallUnsub = db.collection('calls')
-    .where('receiver', '==', state.me.uid)
-    .where('status', '==', 'calling')
+    .where('receiver', '==', state.me.uid).where('status', '==', 'calling')
     .onSnapshot(snap => {
       snap.docChanges().forEach(change => {
         if (change.type === 'added') {
           const data = change.doc.data();
           if (data.caller === state.me.uid) return;
-          
           const callId = change.doc.id;
           if (state.incomingPromptOpen) return;
           state.incomingPromptOpen = true;
@@ -916,7 +799,6 @@ function listenIncomingCalls() {
 
 async function answerCall(callId, data) {
   state.isCaller = false; state.callType = data.type; state.callDocId = callId;
-  
   const peerDoc = await db.collection('users').doc(data.caller).get();
   const pData = peerDoc.exists ? peerDoc.data() : {};
   state.peer = { uid: data.caller, username: pData.username || 'user', firstName: pData.firstName || '', lastName: pData.lastName || '', photoURL: pData.photoURL || '' };
@@ -932,8 +814,6 @@ async function answerCall(callId, data) {
     setupPeerConnection();
 
     const callRef = db.collection('calls').doc(callId);
-    
-    // Ждем, пока звонящий сгенерирует offer
     const unsub = callRef.onSnapshot(async snap => {
       const d = snap.data();
       if (!d) return;
@@ -955,13 +835,38 @@ async function answerCall(callId, data) {
 }
 
 function setupPeerConnection() {
-  state.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  // ДОБАВЛЕНЫ TURN-СЕРВЕРА (OpenRelay), чтобы звонки работали через мобильный интернет
+  const pcConfig = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
+      { 
+        urls: 'turn:openrelay.metered.ca:80', 
+        username: 'openrelayproject', 
+        credential: 'openrelayproject' 
+      },
+      { 
+        urls: 'turn:openrelay.metered.ca:443', 
+        username: 'openrelayproject', 
+        credential: 'openrelayproject' 
+      }
+    ]
+  };
+  
+  state.pc = new RTCPeerConnection(pcConfig);
   
   state.localStream.getTracks().forEach(track => state.pc.addTrack(track, state.localStream));
 
   state.pc.ontrack = (event) => {
-    if (state.callType === 'video') $('remoteVideo').srcObject = event.streams[0];
-    else $('callStatus').textContent = 'Соединено'; 
+    if (state.callType === 'video') {
+      $('remoteVideo').srcObject = event.streams[0];
+    } else {
+      // Для аудиозвонка тоже надо привязывать поток, иначе звука не будет!
+      if (!$('remoteVideo').srcObject) {
+        $('remoteVideo').srcObject = event.streams[0];
+      }
+      $('callStatus').textContent = 'Соединено'; 
+    }
   };
 
   state.pc.onicecandidate = async (event) => {
@@ -1009,11 +914,8 @@ function renderMessage(m, isMe) {
   if (m.imageUrl) inner += `<img src="${m.imageUrl}" />`;
   
   if (m.videoUrl) {
-    if (m.isCircle) {
-      inner += `<video class="video-circle" controls preload="metadata" src="${m.videoUrl}"></video>`;
-    } else {
-      inner += `<video controls preload="metadata" src="${m.videoUrl}"></video>`;
-    }
+    if (m.isCircle) inner += `<video class="video-circle" controls preload="metadata" src="${m.videoUrl}"></video>`;
+    else inner += `<video controls preload="metadata" src="${m.videoUrl}"></video>`;
   }
   
   inner += `<span class="time">${fmtTime(m.ts)}</span>`;
