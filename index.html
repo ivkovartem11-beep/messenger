@@ -22,6 +22,7 @@
   .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #6366f1;
     color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
   .btn-primary:hover { background: #4f46e5; }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
   .switch { text-align: center; margin-top: 16px; font-size: 13px; color: #94a3b8; }
   .switch a { color: #6366f1; cursor: pointer; }
   .err { color: #ef4444; font-size: 13px; margin-bottom: 10px; min-height: 18px; line-height: 1.3; }
@@ -203,13 +204,13 @@ const storage = firebase.storage();
 
 /* ===================== STATE ===================== */
 const state = {
-  me: null,            // { uid, username, firstName, lastName, photoURL }
-  peer: null,          // { uid, username, firstName, lastName, photoURL }
+  me: null,
+  peer: null,
   unsubMessages: null,
   mediaRecorder: null,
   chunks: [],
   recording: false,
-  pendingAvatarFile: null, // для смены аватарки
+  pendingAvatarFile: null,
 };
 
 /* ===================== DOM ===================== */
@@ -273,16 +274,23 @@ authBtn.addEventListener('click', doAuth);
 passwordEl.addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
 
 async function doAuth() {
+  // Очищаем поле от лишних пробелов, приводим к нижнему регистру
   const username = usernameEl.value.trim().toLowerCase();
   const password = passwordEl.value;
+  
   authErr.textContent = '';
+  
   if (username.length < 3) return authErr.textContent = 'Юзернейм минимум 3 символа';
   if (password.length < 6) return authErr.textContent = 'Пароль минимум 6 символов';
 
+  // Firebase требует email, мы "маскируем" юзернейм под email
   const email = username + '@messenger.local';
   authBtn.disabled = true;
+  authBtn.textContent = 'Загрузка...';
+
   try {
     if (authMode === 'register') {
+      // --- РЕГИСТРАЦИЯ ---
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       await db.collection('users').doc(cred.user.uid).set({
         username: username,
@@ -292,13 +300,24 @@ async function doAuth() {
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     } else {
+      // --- ВХОД ---
       await auth.signInWithEmailAndPassword(email, password);
     }
   } catch (e) {
-    console.error(e);
-    authErr.textContent = e.message || 'Ошибка';
+    // Если произошла ошибка, выводим её понятным языком
+    console.error("Детали ошибки Firebase:", e);
+    let errorMsg = e.message;
+    
+    if (e.code === 'auth/user-not-found') errorMsg = 'Пользователь с таким юзернеймом не найден';
+    else if (e.code === 'auth/wrong-password') errorMsg = 'Неверный пароль';
+    else if (e.code === 'auth/invalid-credential') errorMsg = 'Неверный юзернейм или пароль';
+    else if (e.code === 'auth/email-already-in-use') errorMsg = 'Этот юзернейм уже занят';
+    else if (e.code === 'auth/too-many-requests') errorMsg = 'Слишком много попыток. Подождите 5 минут';
+    
+    authErr.textContent = errorMsg;
   } finally {
     authBtn.disabled = false;
+    authBtn.textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
   }
 }
 
@@ -422,7 +441,6 @@ function openEditProfile() {
     try {
       let photoURL = state.me.photoURL;
 
-      // Загружаем аватарку, если выбрана
       if (state.pendingAvatarFile) {
         const file = state.pendingAvatarFile;
         const ext = file.name.split('.').pop();
@@ -433,7 +451,6 @@ function openEditProfile() {
         state.pendingAvatarFile = null;
       }
 
-      // Проверяем, что юзернейм не занят (если изменился)
       if (username !== state.me.username) {
         const snap = await db.collection('users').where('username', '==', username).get();
         if (!snap.empty) throw new Error('Этот юзернейм уже занят');
@@ -450,7 +467,7 @@ function openEditProfile() {
       
       updateMyUI();
       closeModal();
-      loadChats(); // Обновить список чатов с новым именем
+      loadChats();
     } catch (e) {
       errEl.textContent = e.message;
     } finally {
@@ -566,7 +583,6 @@ function renderChatList(chats) {
     el.addEventListener('click', () => openChat(peer));
     chatList.appendChild(el);
     
-    // Рендерим аватарку отдельно
     renderAvatar(el.querySelector('.avatar-sm'), peer);
   });
 }
