@@ -130,9 +130,10 @@
 
   .verified-badge {
     display: inline-flex; align-items: center; justify-content: center;
-    background: #ef4444; color: #fff; border-radius: 50%;
-    width: 16px; height: 16px; font-size: 10px; font-weight: bold;
+    color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; font-weight: bold;
   }
+  .verified-badge.red { background: #ef4444; }
+  .verified-badge.blue { background: #3b82f6; }
   .verified-badge.big { width: 24px; height: 24px; font-size: 14px; }
 
   /* Звонки */
@@ -290,11 +291,9 @@ const state = {
   unsubMessages: null, unsubChats: null,
   mediaRecorder: null, chunks: [], recording: false,
   
-  // Звонки
   pc: null, localStream: null, callDocId: null, callUnsub: null,
-  isCaller: false, callType: null, incomingCallUnsub: null,
+  isCaller: false, callType: null, incomingCallUnsub: null, incomingPromptOpen: false,
   
-  // Видеокружок
   circleRecorder: null, circleChunks: [], circleInterval: null, circleTime: 0
 };
 
@@ -314,15 +313,27 @@ const attachBtn = $('attachBtn'), fileInput = $('fileInput');
 
 let authMode = 'login';
 
-/* ===================== СПЕЦИАЛЬНАЯ АВАТАРКА И ГАЛОЧКА ===================== */
+/* ===================== БЕЙДЖИ И АВАТАРКИ ===================== */
 const COLA_USERNAME = 'cola';
-const COLA_AVATAR_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23ef4444"/><path d="M35 25 Q50 15 65 25 L65 35 Q50 25 35 35 Z" fill="%23ffffff"/><rect x="40" y="35" width="20" height="40" rx="4" fill="%23ffffff"/><text x="50" y="62" font-family="Arial" font-size="14" font-weight="bold" fill="%23ef4444" text-anchor="middle">COLA</text></svg>`;
+const PEPSI_USERNAME = 'pepsi';
 
-function isAdmin(user) {
-  return user && user.username && user.username.toLowerCase() === COLA_USERNAME;
+// Генератор SVG-аватарок (Кола и Пепси)
+function getSvgAvatar(type) {
+  if (type === 'cola') {
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23ef4444"/><path d="M35 25 Q50 15 65 25 L65 35 Q50 25 35 35 Z" fill="%23ffffff"/><rect x="40" y="35" width="20" height="40" rx="4" fill="%23ffffff"/><text x="50" y="62" font-family="Arial" font-size="14" font-weight="bold" fill="%23ef4444" text-anchor="middle">COLA</text></svg>`;
+  }
+  if (type === 'pepsi') {
+    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%233b82f6"/><path d="M30 40 Q50 20 70 40 L70 45 Q50 25 30 45 Z" fill="%23ffffff"/><rect x="40" y="45" width="20" height="30" fill="%23ffffff"/><circle cx="50" cy="60" r="8" fill="%233b82f6"/><text x="50" y="63" font-family="Arial" font-size="10" font-weight="bold" fill="%23ffffff" text-anchor="middle">P</text></svg>`;
+  }
+  return '';
 }
-function getVerifiedBadge(user, isBig = false) {
-  if (isAdmin(user)) return `<span class="verified-badge ${isBig ? 'big' : ''}" title="Администратор">✔</span>`;
+
+// Проверка на админа/спец. пользователя
+function getSpecialBadge(user, isBig = false) {
+  if (!user || !user.username) return '';
+  const uname = user.username.toLowerCase();
+  if (uname === COLA_USERNAME) return `<span class="verified-badge red ${isBig ? 'big' : ''}" title="Админ">✔</span>`;
+  if (uname === PEPSI_USERNAME) return `<span class="verified-badge blue ${isBig ? 'big' : ''}" title="Пепси">✔</span>`;
   return '';
 }
 
@@ -333,7 +344,7 @@ function getInitials(u) {
 }
 function getDisplayName(u) {
   if (u.firstName) return `${u.firstName} ${u.lastName || ''}`.trim();
-  return u.username || 'Пользователь';
+  return u.username || 'user';
 }
 function fmtTime(ts) {
   if (!ts) return '';
@@ -350,8 +361,13 @@ modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) clo
 function renderAvatar(container, user) {
   container.innerHTML = '';
   if (!user) return;
-  if (isAdmin(user) && !user.photoURL) {
-    const img = document.createElement('img'); img.src = COLA_AVATAR_SVG; container.appendChild(img); return;
+  const uname = (user.username || '').toLowerCase();
+  
+  if (uname === COLA_USERNAME && !user.photoURL) {
+    const img = document.createElement('img'); img.src = getSvgAvatar('cola'); container.appendChild(img); return;
+  }
+  if (uname === PEPSI_USERNAME && !user.photoURL) {
+    const img = document.createElement('img'); img.src = getSvgAvatar('pepsi'); container.appendChild(img); return;
   }
   if (user.photoURL) {
     const img = document.createElement('img'); img.src = user.photoURL; container.appendChild(img);
@@ -360,7 +376,6 @@ function renderAvatar(container, user) {
   }
 }
 
-// Сжатие картинок
 function resizeImage(file, maxSize = 600) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -454,7 +469,7 @@ auth.onAuthStateChanged(async user => {
 });
 
 function updateMyUI() {
-  meName.innerHTML = getDisplayName(state.me) + getVerifiedBadge(state.me);
+  meName.innerHTML = getDisplayName(state.me) + getSpecialBadge(state.me);
   renderAvatar(meAvatar, state.me);
 }
 
@@ -463,7 +478,7 @@ function openProfileView(user, isMe) {
   modalContent.innerHTML = `
     <div class="profile-view">
       <div class="profile-avatar-big" id="pvAvatar"></div>
-      <div class="profile-name">${escapeHtml(getDisplayName(user))} ${getVerifiedBadge(user, true)}</div>
+      <div class="profile-name">${escapeHtml(getDisplayName(user))} ${getSpecialBadge(user, true)}</div>
       <div class="profile-username">@${escapeHtml(user.username)}</div>
       ${isMe ? `<button class="btn-primary" id="editProfileBtn">Редактировать профиль</button>` : ''}
       <button class="btn-secondary" onclick="closeModal()">Закрыть</button>
@@ -516,16 +531,31 @@ function openEditProfile() {
     try {
       let photoURL = state.me.photoURL;
       if (newAvatarBase64) photoURL = newAvatarBase64;
+      
+      // Если меняем юзернейм, проверяем, не занят ли он
       if (username !== state.me.username) {
         const snap = await db.collection('users').where('username', '==', username).get();
         if (!snap.empty) throw new Error('Этот юзернейм уже занят');
       }
+      
       await db.collection('users').doc(state.me.uid).update({ firstName, lastName, username, photoURL });
+      
+      // Принудительно обновляем локальный стейт
       state.me.firstName = firstName; state.me.lastName = lastName;
       state.me.username = username; state.me.photoURL = photoURL;
-      updateMyUI(); closeModal();
-    } catch (e) { errEl.textContent = e.message; } 
-    finally { $('epSave').disabled = false; $('epSave').textContent = 'Сохранить'; }
+      
+      // Перерисовываем интерфейс
+      updateMyUI(); 
+      closeModal();
+      
+      // Обновляем чаты, чтобы новый ник появился везде
+      loadChats(); 
+    } catch (e) { 
+      errEl.textContent = e.message; 
+    } 
+    finally { 
+      $('epSave').disabled = false; $('epSave').textContent = 'Сохранить'; 
+    }
   });
 
   $('epPasswordBtn').addEventListener('click', () => {
@@ -571,14 +601,17 @@ function loadChats() {
         const peerId = data.participants.find(id => id !== state.me.uid);
         if (!peerId) continue;
         
-        // Получаем данные собеседника
+        // Загружаем актуальные данные собеседника
         const peerDoc = await db.collection('users').doc(peerId).get();
-        const pData = peerDoc.exists ? peerDoc.data() : { username: 'user', firstName: '', lastName: '', photoURL: '' };
+        const pData = peerDoc.exists ? peerDoc.data() : {};
         
         chats.push({ 
           id: doc.id, peer: { 
-            uid: peerId, username: pData.username || 'user', firstName: pData.firstName || '',
-            lastName: pData.lastName || '', photoURL: pData.photoURL || ''
+            uid: peerId, 
+            username: pData.username || 'user', 
+            firstName: pData.firstName || '',
+            lastName: pData.lastName || '', 
+            photoURL: pData.photoURL || ''
           }, lastMessage: data.lastMessage || '', updatedAt: data.updatedAt || null
         });
       }
@@ -597,7 +630,7 @@ function renderChatList(chats) {
     el.innerHTML = `
       <div class="avatar-sm"></div>
       <div class="info">
-        <b>${escapeHtml(getDisplayName(peer))} ${getVerifiedBadge(peer)}</b>
+        <b>${escapeHtml(getDisplayName(peer))} ${getSpecialBadge(peer)}</b>
         <span>${escapeHtml(c.lastMessage || 'Начать переписку')}</span>
       </div>`;
     el.addEventListener('click', () => openChat(peer));
@@ -632,7 +665,7 @@ async function openChat(peer) {
   state.peer = peer;
   document.body.classList.add('chat-open');
   
-  chatTitle.innerHTML = getDisplayName(peer) + getVerifiedBadge(peer);
+  chatTitle.innerHTML = getDisplayName(peer) + getSpecialBadge(peer);
   chatSub.textContent = '@' + peer.username;
   placeholder.classList.add('hidden');
   composer.classList.remove('hidden');
@@ -841,7 +874,7 @@ async function startCall(type) {
       if (!data) return;
       if (data.status === 'ended') { endCall(); return; }
       
-      // Ждем, пока появится ответ и применим его ТОЛЬКО ОДИН РАЗ
+      // Ждем ответ от собеседника и применяем его только 1 раз
       if (data.answer && !state.pc.remoteDescription) {
         try {
           await state.pc.setRemoteDescription(new RTCSessionDescription(data.answer));
@@ -853,7 +886,6 @@ async function startCall(type) {
   } catch (e) { alert('Ошибка звонка: ' + e.message); endCall(); }
 }
 
-// Слушаем входящие звонки
 function listenIncomingCalls() {
   if (state.incomingCallUnsub) state.incomingCallUnsub();
   state.incomingCallUnsub = db.collection('calls')
@@ -863,12 +895,9 @@ function listenIncomingCalls() {
       snap.docChanges().forEach(change => {
         if (change.type === 'added') {
           const data = change.doc.data();
-          // Если это наш же звонок (мы звоним), пропускаем
           if (data.caller === state.me.uid) return;
           
           const callId = change.doc.id;
-          
-          // Защита от спама диалогами
           if (state.incomingPromptOpen) return;
           state.incomingPromptOpen = true;
           
@@ -888,10 +917,9 @@ function listenIncomingCalls() {
 async function answerCall(callId, data) {
   state.isCaller = false; state.callType = data.type; state.callDocId = callId;
   
-  // Загружаем данные звонящего
   const peerDoc = await db.collection('users').doc(data.caller).get();
-  const pData = peerDoc.exists ? peerDoc.data() : { username: 'user', firstName: '', lastName: '', photoURL: '' };
-  state.peer = { uid: data.caller, ...pData };
+  const pData = peerDoc.exists ? peerDoc.data() : {};
+  state.peer = { uid: data.caller, username: pData.username || 'user', firstName: pData.firstName || '', lastName: pData.lastName || '', photoURL: pData.photoURL || '' };
 
   showCallUI(data.type, state.peer);
   $('callStatus').textContent = 'Соединение...';
@@ -905,7 +933,7 @@ async function answerCall(callId, data) {
 
     const callRef = db.collection('calls').doc(callId);
     
-    // Ждем, пока звонящий сгенерирует offer (защита от null)
+    // Ждем, пока звонящий сгенерирует offer
     const unsub = callRef.onSnapshot(async snap => {
       const d = snap.data();
       if (!d) return;
