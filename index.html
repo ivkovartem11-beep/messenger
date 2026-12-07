@@ -79,7 +79,6 @@
   .call-btn { background: rgba(67, 160, 71, 0.2); border: none; color: var(--accent-hover); width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .call-btn:hover { background: var(--accent-hover); color: white; }
 
-  /* Кнопка профиля */
   #viewPeerProfileBtn { background: rgba(67, 160, 71, 0.2); border: none; color: var(--accent-hover); width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-right: 5px; }
   #viewPeerProfileBtn:hover { background: var(--accent-hover); color: white; }
 
@@ -101,7 +100,6 @@
   .voice-msg { display: flex; align-items: center; gap: 12px; padding: 4px 0; width: 220px; }
   .voice-msg audio { width: 100%; height: 36px; }
 
-  /* Сообщение с подарком */
   .gift-message { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); margin-top: 5px; }
   .gift-message img { width: 80px; height: 80px; object-fit: contain; }
   .gift-message .gift-text { font-size: 12px; color: var(--gold); margin-top: 6px; font-weight: bold; text-align: center; }
@@ -156,6 +154,9 @@
   .view-channel-name { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
   .view-channel-username { color: var(--text-muted); font-size: 16px; margin-bottom: 10px; }
   .view-channel-stats { color: var(--accent-hover); font-size: 14px; margin-bottom: 20px; }
+
+  /* Кнопка подарить в чужом профиле */
+  #sendGiftBtn { background: var(--gold); color: #000; margin-top: 20px; font-weight: bold; }
 
   #callModal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: 1000; flex-direction: column; }
   #callVideos { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
@@ -353,6 +354,7 @@
       
       <div id="viewGiftsContainer" class="gifts-container"></div>
 
+      <button id="sendGiftBtn">Подарить подарок</button>
       <button id="closeViewProfileBtn" style="background:var(--bg-header); margin-top:20px;">Закрыть</button>
     </div>
   </div>
@@ -442,6 +444,7 @@
   let currentChatMessages = [];
   let unreadCounts = {}; 
   let giftToTransfer = null;
+  let profileToGift = null; // Кому дарим
 
   const TARGET_MIKS = 'miks';
   const TARGET_RAZRAB = 'razrab';
@@ -718,7 +721,7 @@
       
       const subsCount = g.subscribers ? g.subscribers.length : 0;
       subtext = g.type === 'channel' ? `Канал • ${subsCount} подписчиков • @${g.username}` : `Группа • ${subsCount} участников • @${g.username}`;
-      $('#callBtns').style.display = 'flex'; // Кнопка профиля (инфо) видна всегда
+      $('#callBtns').style.display = 'flex'; 
       $('#audioCallBtn').style.display = 'none';
       $('#videoCallBtn').style.display = 'none';
     }
@@ -1054,7 +1057,7 @@
     $('#incomingCallModal').style.display = 'none';
   }
 
-  // --- ПРОФИЛЬ ---
+  // --- МОЙ ПРОФИЛЬ ---
   $('#myProfileBtn').onclick = () => {
     $('#profErr').textContent = '';
     get(ref(db, 'users/' + me)).then(snapshot => {
@@ -1178,7 +1181,7 @@
   $('#openMarketBtn2').onclick = () => { $('#profileModal').style.display = 'none'; $('#marketErr').textContent = ''; $('#marketModal').style.display = 'flex'; };
   $('#closeMarketBtn').onclick = () => $('#marketModal').style.display = 'none';
 
-  async function buyGift(giftId) {
+  async function buyGift(giftId, target = me) {
     const gift = gifts[giftId];
     const myRef = ref(db, 'users/' + me);
     const snap = await get(myRef);
@@ -1192,12 +1195,29 @@
     let myGifts = myData.gifts || {};
     myGifts[giftId] = { from: me };
     
-    await update(myRef, { coins: newCoins, gifts: myGifts });
-    $('#marketErr').textContent = 'Подарок успешно куплен!';
-    setTimeout(() => $('#marketErr').textContent = '', 2000);
-    
-    if ($('#profileModal').style.display === 'flex') {
-      renderMyGifts(myGifts);
+    await update(myRef, { coins: newCoins });
+
+    if (target !== me) {
+      // Дарим другому
+      const targetRef = ref(db, 'users/' + target);
+      const targetSnap = await get(targetRef);
+      const targetData = targetSnap.val();
+      let targetGifts = targetData.gifts || {};
+      targetGifts[giftId] = { from: me };
+      await update(targetRef, { gifts: targetGifts });
+      
+      // Отправляем в чат
+      push(ref(db, 'messages'), {
+        from: me, to: target, isGift: true, giftId: giftId, text: '', ts: Date.now()
+      });
+      
+      alert(`Вы подарили ${gift.name} пользователю @${target}!`);
+      $('#viewProfileModal').style.display = 'none';
+    } else {
+      // Оставляем себе
+      await update(myRef, { gifts: myGifts });
+      $('#marketErr').textContent = 'Подарок успешно куплен!';
+      setTimeout(() => $('#marketErr').textContent = '', 2000);
     }
   }
 
@@ -1265,7 +1285,6 @@
     await update(myRef, { gifts: myGifts });
     await update(targetRef, { gifts: targetGifts });
 
-    // Отправляем сообщение о подарке в чат
     push(ref(db, 'messages'), {
       from: me, to: target, isGift: true, giftId: giftToTransfer, text: '', ts: Date.now()
     });
@@ -1285,6 +1304,8 @@
     if (peerType === 'user') {
       const data = usersMap.get(peer);
       if (!data) return;
+      
+      profileToGift = peer; // Запоминаем, кому дарить
       
       const displayName = data.name ? `${data.name} ${data.surname || ''}`.trim() : peer;
       let badge = '';
@@ -1349,8 +1370,19 @@
     }
   };
 
+  // --- ОТПРАВКА ПОДАРКА ИЗ ПРОФИЛЯ ---
+  $('#sendGiftBtn').onclick = () => {
+    if (!profileToGift) return;
+    $('#viewProfileModal').style.display = 'none';
+    
+    // Спрашиваем, какой подарок подарить
+    const choice = prompt("Какой подарок подарить? Напишите '1' (Череп - 10 монет) или '2' (Котик - 15 монет)");
+    if (choice === '1') buyGift('skull', profileToGift);
+    else if (choice === '2') buyGift('cat', profileToGift);
+  };
+
   const savedMe = localStorage.getItem('me');
   if (savedMe) enterApp(savedMe);
 </script>
 </body>
-  </html>
+        </html>
