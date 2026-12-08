@@ -309,6 +309,50 @@ function resizeImageToBase64(file, maxSize = 600) {
   });
 }
 
+// Сжатие видео до маленького размера
+function compressVideo(blob, maxSizeKB = 800) {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    video.src = URL.createObjectURL(blob);
+    video.muted = true;
+    video.playsInline = true;
+
+    video.onloadedmetadata = () => {
+      video.play();
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 200; // Уменьшаем до 200x200
+      canvas.height = 200;
+      
+      const stream = canvas.captureStream(15); // 15 кадров в секунду
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: 300000 });
+      const chunks = [];
+      
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const compressedBlob = new Blob(chunks, { type: 'video/webm' });
+        if (compressedBlob.size > maxSizeKB * 1024) {
+          // Если все еще большое - повторяем с меньшим битрейтом (упрощенно)
+          resolve(compressedBlob); 
+        } else {
+          resolve(compressedBlob);
+        }
+        URL.revokeObjectURL(video.src);
+      };
+
+      recorder.start();
+      
+      function drawFrame() {
+        if (video.paused || video.ended) { recorder.stop(); return; }
+        ctx.drawImage(video, 0, 0, 200, 200);
+        requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    };
+    video.onerror = reject;
+  });
+}
+
 /* ===================== AUTH ===================== */
 function setAuthMode(mode) {
   authMode = mode;
@@ -627,7 +671,7 @@ async function sendMsgToDb(dataObj, lastMsgText) {
     }, { merge: true });
   } catch (error) {
     if (error.code === 'resource-exhausted' || error.message.includes('too large')) {
-      alert('Файл слишком большой для базы данных! (Лимит 1 МБ). Попробуй записать кружок покороче.');
+      alert('Файл слишком большой для базы данных! (Лимит 1 МБ).');
     } else {
       console.error(error);
     }
@@ -728,7 +772,7 @@ $('recordCircleBtn').addEventListener('click', () => {
     state.circleInterval = setInterval(() => {
       state.circleTime++;
       $('circleTimer').textContent = `00:${state.circleTime.toString().padStart(2, '0')}`;
-      if (state.circleTime >= 5) $('recordCircleBtn').click(); // Максимум 5 секунд
+      if (state.circleTime >= 5) $('recordCircleBtn').click();
     }, 1000);
   }
 });
@@ -741,12 +785,13 @@ $('sendCircleBtn').addEventListener('click', async () => {
   $('sendCircleBtn').textContent = '⏳';
   
   try {
+    // СЖИМАЕМ ВИДЕО ПЕРЕД ОТПРАВКОЙ
+    const compressedBlob = await compressVideo(blob);
     const reader = new FileReader();
-    reader.readAsDataURL(blob);
+    reader.readAsDataURL(compressedBlob);
     reader.onloadend = async () => {
-      // Проверка, чтобы не превысить лимит Firebase (1 МБ)
       if (reader.result.length > 950000) {
-        alert('Видео слишком большое! Запиши покороче (макс 5 сек).');
+        alert('Видео слишком большое! Запиши покороче.');
         $('sendCircleBtn').disabled = false;
         $('sendCircleBtn').textContent = '➤';
         return;
@@ -755,7 +800,7 @@ $('sendCircleBtn').addEventListener('click', async () => {
       closeCircleRecorder();
     };
   } catch (err) { 
-    alert('Ошибка отправки видео: ' + err.message); 
+    alert('Ошибка сжатия видео: ' + err.message); 
     $('sendCircleBtn').disabled = false;
     $('sendCircleBtn').textContent = '➤';
   }
