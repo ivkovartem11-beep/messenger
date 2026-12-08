@@ -46,7 +46,7 @@
   /* Chat */
   .chat { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
   .chat-head { padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #475569; display: flex; align-items: center; gap: 10px; }
-  .chat-head-info { cursor: pointer; flex: 1; }
+  .chat-head-info { cursor: pointer; flex: 1; display: flex; align-items: center; gap: 10px; }
   .chat-head-info:hover h2 { color: #6366f1; }
   .chat-head h2 { font-size: 15px; font-weight: 600; transition: color .2s; display: flex; align-items: center; gap: 6px; }
   .chat-head small { color: #94a3b8; font-size: 12px; }
@@ -64,8 +64,6 @@
 
   .reactions-display { display: flex; gap: 4px; margin-top: -4px; z-index: 2; }
   .reaction-badge { background: #1e293b; border: 1px solid #475569; padding: 2px 6px; border-radius: 12px; font-size: 12px; display: flex; align-items: center; gap: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-
-  .scroll-down-btn { position: absolute; bottom: 80px; right: 20px; width: 40px; height: 40px; border-radius: 50%; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 20; }
 
   .placeholder { flex: 1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 14px; text-align: center; padding: 20px; }
 
@@ -158,14 +156,19 @@
   <main class="chat">
     <div class="chat-head">
       <button class="icon-btn back-btn" id="backBtn">←</button>
-      <div class="chat-head-info" id="peerProfileBtn"><h2 id="chatTitle">Выбери чат</h2><small id="chatSub">найди пользователя</small></div>
+      <div class="chat-head-info" id="peerProfileBtn">
+        <div class="avatar-sm" id="peerAvatarSm"></div>
+        <div>
+          <h2 id="chatTitle">Выбери чат</h2>
+          <small id="chatSub">найди пользователя</small>
+        </div>
+      </div>
       <div class="chat-actions" id="chatActions" style="display:none;">
         <button id="audioCallBtn" title="Аудиозвонок">📞</button>
         <button id="videoCallBtn" title="Видеозвонок">📹</button>
       </div>
     </div>
     <div id="messages"></div>
-    <button class="scroll-down-btn hidden" id="scrollDownBtn" onclick="scrollToBottom()">⬇</button>
     <div class="placeholder" id="placeholder">Выбери собеседника слева 👈</div>
 
     <form class="composer hidden" id="composer">
@@ -218,7 +221,7 @@ const state = {
   lastActiveInterval: null, messagesCache: [],
   pc: null, localStream: null, callDocId: null, callUnsub: null,
   isCaller: false, callType: null, incomingCallUnsub: null, incomingPromptOpen: false,
-  allUsers: [] // Будем хранить всех пользователей для быстрого поиска
+  allUsers: []
 };
 
 const $ = id => document.getElementById(id);
@@ -233,7 +236,7 @@ const messagesEl = $('messages'), placeholder = $('placeholder'), composer = $('
 const msgInput = $('msgInput'), backBtn = $('backBtn');
 const modalOverlay = $('modalOverlay'), modalContent = $('modalContent');
 const actionMenu = $('actionMenu');
-const scrollDownBtn = $('scrollDownBtn');
+const peerAvatarSm = $('peerAvatarSm');
 
 let authMode = 'login';
 
@@ -491,14 +494,13 @@ function renderChatList(chats) {
   });
 }
 
-/* ===================== ПОИСК (ЛОКАЛЬНЫЙ И БЫСТРЫЙ) ===================== */
+/* ===================== ПОИСК (ЛОКАЛЬНЫЙ) ===================== */
 let searchTimer;
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
   const q = searchInput.value.trim().toLowerCase();
   if (!q) { loadChats(); return; }
   searchTimer = setTimeout(() => {
-    // Ищем прямо в памяти телефона
     const results = state.allUsers.filter(u => u.username.includes(q));
     renderChatList(results.map(u => ({ peer: u })));
   }, 200);
@@ -511,6 +513,7 @@ async function openChat(peer) {
   document.body.classList.add('chat-open');
   
   chatTitle.innerHTML = getDisplayName(peer) + getSpecialBadge(peer);
+  renderAvatar(peerAvatarSm, peer);
   placeholder.classList.add('hidden');
   composer.classList.remove('hidden');
   $('chatActions').style.display = 'flex';
