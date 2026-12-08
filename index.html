@@ -217,7 +217,8 @@ const state = {
   unsubMyProfile: null, unsubPeerProfile: null,
   lastActiveInterval: null, messagesCache: [],
   pc: null, localStream: null, callDocId: null, callUnsub: null,
-  isCaller: false, callType: null, incomingCallUnsub: null, incomingPromptOpen: false
+  isCaller: false, callType: null, incomingCallUnsub: null, incomingPromptOpen: false,
+  allUsers: [] // Будем хранить всех пользователей для быстрого поиска
 };
 
 const $ = id => document.getElementById(id);
@@ -367,6 +368,11 @@ auth.onAuthStateChanged(async user => {
     if (state.lastActiveInterval) clearInterval(state.lastActiveInterval);
     state.lastActiveInterval = setInterval(updateMyActivity, 30000);
     authEl.classList.add('hidden'); appEl.classList.remove('hidden');
+    
+    // Загружаем всех пользователей для быстрого поиска
+    const snap = await db.collection('users').get();
+    state.allUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => u.uid !== user.uid);
+
     loadChats(); listenIncomingCalls();
   } else {
     state.me = null; state.peer = null;
@@ -485,21 +491,17 @@ function renderChatList(chats) {
   });
 }
 
-/* ===================== ПОИСК (ИСПРАВЛЕНО) ===================== */
+/* ===================== ПОИСК (ЛОКАЛЬНЫЙ И БЫСТРЫЙ) ===================== */
 let searchTimer;
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
   const q = searchInput.value.trim().toLowerCase();
   if (!q) { loadChats(); return; }
-  searchTimer = setTimeout(async () => {
-    try {
-      const results = [];
-      // Поиск строго по точному юзернейму (как было в оригинале)
-      const snap = await db.collection('users').where('username', '==', q).get();
-      snap.forEach(doc => { if (doc.id !== state.me.uid) results.push({ peer: { uid: doc.id, ...doc.data() } }); });
-      renderChatList(results);
-    } catch (e) { console.error(e); alert('Ошибка поиска: ' + e.message); }
-  }, 400);
+  searchTimer = setTimeout(() => {
+    // Ищем прямо в памяти телефона
+    const results = state.allUsers.filter(u => u.username.includes(q));
+    renderChatList(results.map(u => ({ peer: u })));
+  }, 200);
 });
 
 /* ===================== ОТКРЫТИЕ ЧАТА ===================== */
