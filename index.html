@@ -485,7 +485,7 @@ function renderChatList(chats) {
   });
 }
 
-/* ===================== ПОИСК ===================== */
+/* ===================== ПОИСК (ИСПРАВЛЕНО) ===================== */
 let searchTimer;
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -494,10 +494,11 @@ searchInput.addEventListener('input', () => {
   searchTimer = setTimeout(async () => {
     try {
       const results = [];
+      // Поиск строго по точному юзернейму (как было в оригинале)
       const snap = await db.collection('users').where('username', '==', q).get();
       snap.forEach(doc => { if (doc.id !== state.me.uid) results.push({ peer: { uid: doc.id, ...doc.data() } }); });
       renderChatList(results);
-    } catch (e) { console.error(e); }
+    } catch (e) { console.error(e); alert('Ошибка поиска: ' + e.message); }
   }, 400);
 });
 
@@ -713,4 +714,4 @@ function renderMessage(msgId, m, isMe) {
 }
 </script>
 </body>
-  </html>
+ </html>
