@@ -64,7 +64,8 @@
 
   .msg img { max-width: 100%; border-radius: 8px; margin-top: 5px; display: block; }
   .msg audio { max-width: 100%; margin-top: 5px; display: block; }
-  .msg video { max-width: 100%; border-radius: 50%; width: 200px; height: 200px; object-fit: cover; margin-top: 5px; display: block; }
+  .msg video { max-width: 100%; border-radius: 8px; margin-top: 5px; display: block; }
+  .msg video.circle { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; }
 
   .placeholder { flex: 1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 14px; text-align: center; padding: 20px; }
 
@@ -286,7 +287,6 @@ function renderAvatar(container, user) {
   else { container.textContent = getInitials(user); }
 }
 
-// Сжатие фото в Base64 (без сторонних серверов)
 function resizeImageToBase64(file, maxSize = 600) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -620,10 +620,18 @@ async function sendMsgToDb(dataObj, lastMsgText) {
   const cid = chatIdFor(state.me.uid, state.peer.uid);
   dataObj.from = state.me.uid; dataObj.ts = firebase.firestore.FieldValue.serverTimestamp(); dataObj.read = false;
   
-  await db.collection('chats').doc(cid).collection('messages').add(dataObj);
-  await db.collection('chats').doc(cid).set({ 
-    participants: [state.me.uid, state.peer.uid], lastMessage: lastMsgText, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  }, { merge: true });
+  try {
+    await db.collection('chats').doc(cid).collection('messages').add(dataObj);
+    await db.collection('chats').doc(cid).set({ 
+      participants: [state.me.uid, state.peer.uid], lastMessage: lastMsgText, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (error) {
+    if (error.code === 'resource-exhausted' || error.message.includes('too large')) {
+      alert('Файл слишком большой для базы данных! (Лимит 1 МБ). Попробуй записать кружок покороче.');
+    } else {
+      console.error(error);
+    }
+  }
 }
 
 composer.addEventListener('submit', async e => {
@@ -662,6 +670,7 @@ async function startRecording() {
         const reader = new FileReader();
         reader.readAsDataURL(blob);
         reader.onloadend = async () => {
+          if (reader.result.length > 900000) return alert('Голосовое слишком длинное!');
           await sendMsgToDb({ audioUrl: reader.result }, '🎤 Голосовое');
         };
       } catch (err) { alert('Ошибка: ' + err.message); }
@@ -719,7 +728,7 @@ $('recordCircleBtn').addEventListener('click', () => {
     state.circleInterval = setInterval(() => {
       state.circleTime++;
       $('circleTimer').textContent = `00:${state.circleTime.toString().padStart(2, '0')}`;
-      if (state.circleTime >= 10) $('recordCircleBtn').click(); // Максимум 10 секунд
+      if (state.circleTime >= 5) $('recordCircleBtn').click(); // Максимум 5 секунд
     }, 1000);
   }
 });
@@ -735,6 +744,13 @@ $('sendCircleBtn').addEventListener('click', async () => {
     const reader = new FileReader();
     reader.readAsDataURL(blob);
     reader.onloadend = async () => {
+      // Проверка, чтобы не превысить лимит Firebase (1 МБ)
+      if (reader.result.length > 950000) {
+        alert('Видео слишком большое! Запиши покороче (макс 5 сек).');
+        $('sendCircleBtn').disabled = false;
+        $('sendCircleBtn').textContent = '➤';
+        return;
+      }
       await sendMsgToDb({ videoUrl: reader.result, isCircle: true }, '⭕ Видеосообщение');
       closeCircleRecorder();
     };
