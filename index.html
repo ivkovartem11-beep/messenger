@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Messenger Pro</title>
+<title>Messenger</title>
 <style>
   :root {
     --bg: #0f172a; --panel: #1e293b; --panel2: #334155; --line: #475569;
@@ -187,13 +187,11 @@
     <button class="scroll-down-btn hidden" id="scrollDownBtn" onclick="scrollToBottom()">⬇</button>
     <div class="placeholder" id="placeholder">Выбери собеседника слева 👈</div>
 
-    <!-- Панель ответа (ИСПРАВЛЕНО) -->
     <div class="reply-bar hidden" id="replyBar" style="background:var(--panel); border-top:1px solid var(--line); padding:8px 16px; display:flex; justify-content:space-between; font-size:12px; color:var(--muted); z-index:10;">
       <span id="replyText" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Ответ...</span>
       <button class="icon-btn" onclick="cancelReply()">✕</button>
     </div>
 
-    <!-- Панель стикеров -->
     <div class="sticker-panel hidden" id="stickerPanel">
       <span onclick="sendSticker('❤️')">❤️</span>
       <span onclick="sendSticker('👍')">👍</span>
@@ -277,7 +275,7 @@ const modalOverlay = $('modalOverlay'), modalContent = $('modalContent');
 const actionMenu = $('actionMenu');
 const fileInput = $('fileInput');
 const scrollDownBtn = $('scrollDownBtn');
-const replyBar = $('replyBar'), replyText = $('replyText'); // <--- ИСПРАВЛЕНО
+const replyBar = $('replyBar'), replyText = $('replyText');
 const stickerPanel = $('stickerPanel');
 
 let authMode = 'login';
@@ -755,19 +753,28 @@ function renderChatList(chats) {
   });
 }
 
-/* ===================== ПОИСК ===================== */
+/* ===================== ПОИСК (ИСПРАВЛЕНО) ===================== */
 let searchTimer;
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
   const q = searchInput.value.trim().toLowerCase();
   if (!q) { loadChats(); return; }
   searchTimer = setTimeout(async () => {
-    const results = [];
-    const snap = await db.collection('users').where('username', '==', q).get();
-    snap.forEach(doc => { if (doc.id !== state.me.uid) results.push({ peer: { uid: doc.id, ...doc.data() }, isChannelOrGroup: false }); });
-    const gsnap = await db.collection('groups').get();
-    gsnap.forEach(doc => { if (doc.data().name.toLowerCase().includes(q)) results.push({ peer: { uid: doc.id, ...doc.data() }, isChannelOrGroup: true }); });
-    renderChatList(results);
+    try {
+      const results = [];
+      // 1. Поиск пользователей по точному юзернейму
+      const userSnap = await db.collection('users').where('username', '==', q).get();
+      userSnap.forEach(doc => { if (doc.id !== state.me.uid) results.push({ peer: { uid: doc.id, ...doc.data() }, isChannelOrGroup: false }); });
+      
+      // 2. Поиск групп/каналов (по названию)
+      const groupSnap = await db.collection('groups').get();
+      groupSnap.forEach(doc => { 
+        const d = doc.data();
+        if (d.name && d.name.toLowerCase().includes(q)) results.push({ peer: { uid: doc.id, ...d }, isChannelOrGroup: true }); 
+      });
+      
+      renderChatList(results);
+    } catch (e) { console.error(e); }
   }, 400);
 });
 
