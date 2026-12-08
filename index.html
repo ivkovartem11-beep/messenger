@@ -309,50 +309,6 @@ function resizeImageToBase64(file, maxSize = 600) {
   });
 }
 
-// Сжатие видео до маленького размера
-function compressVideo(blob, maxSizeKB = 800) {
-  return new Promise((resolve, reject) => {
-    const video = document.createElement('video');
-    video.src = URL.createObjectURL(blob);
-    video.muted = true;
-    video.playsInline = true;
-
-    video.onloadedmetadata = () => {
-      video.play();
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = 200; // Уменьшаем до 200x200
-      canvas.height = 200;
-      
-      const stream = canvas.captureStream(15); // 15 кадров в секунду
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: 300000 });
-      const chunks = [];
-      
-      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const compressedBlob = new Blob(chunks, { type: 'video/webm' });
-        if (compressedBlob.size > maxSizeKB * 1024) {
-          // Если все еще большое - повторяем с меньшим битрейтом (упрощенно)
-          resolve(compressedBlob); 
-        } else {
-          resolve(compressedBlob);
-        }
-        URL.revokeObjectURL(video.src);
-      };
-
-      recorder.start();
-      
-      function drawFrame() {
-        if (video.paused || video.ended) { recorder.stop(); return; }
-        ctx.drawImage(video, 0, 0, 200, 200);
-        requestAnimationFrame(drawFrame);
-      }
-      drawFrame();
-    };
-    video.onerror = reject;
-  });
-}
-
 /* ===================== AUTH ===================== */
 function setAuthMode(mode) {
   authMode = mode;
@@ -736,7 +692,11 @@ $('circleBtn').addEventListener('click', () => {
 
 async function startCircleCamera() {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+    // Сразу ставим маленькое разрешение и низкий битрейт для экономии места
+    const stream = await navigator.mediaDevices.getUserMedia({ 
+      video: { facingMode: "user", width: 200, height: 200 }, 
+      audio: true 
+    });
     $('circleVideo').srcObject = stream;
     $('circleVideo').muted = true; 
   } catch (e) { alert('Нет доступа к камере: ' + e.message); closeCircleRecorder(); }
@@ -762,7 +722,11 @@ $('recordCircleBtn').addEventListener('click', () => {
     const stream = $('circleVideo').srcObject;
     if (!stream) return;
     state.circleChunks = [];
-    state.circleRecorder = new MediaRecorder(stream);
+    // Записываем сразу с низким битрейтом
+    state.circleRecorder = new MediaRecorder(stream, { 
+      mimeType: 'video/webm', 
+      videoBitsPerSecond: 200000 // 200 кбит/с
+    });
     state.circleRecorder.ondataavailable = e => { if (e.data.size) state.circleChunks.push(e.data); };
     state.circleRecorder.onstop = () => { $('circleVideo').muted = false; };
     state.circleRecorder.start();
@@ -785,10 +749,8 @@ $('sendCircleBtn').addEventListener('click', async () => {
   $('sendCircleBtn').textContent = '⏳';
   
   try {
-    // СЖИМАЕМ ВИДЕО ПЕРЕД ОТПРАВКОЙ
-    const compressedBlob = await compressVideo(blob);
     const reader = new FileReader();
-    reader.readAsDataURL(compressedBlob);
+    reader.readAsDataURL(blob);
     reader.onloadend = async () => {
       if (reader.result.length > 950000) {
         alert('Видео слишком большое! Запиши покороче.');
@@ -800,7 +762,7 @@ $('sendCircleBtn').addEventListener('click', async () => {
       closeCircleRecorder();
     };
   } catch (err) { 
-    alert('Ошибка сжатия видео: ' + err.message); 
+    alert('Ошибка отправки видео: ' + err.message); 
     $('sendCircleBtn').disabled = false;
     $('sendCircleBtn').textContent = '➤';
   }
