@@ -12,15 +12,19 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// Это сработает, когда придет пуш-уведомление (даже если сайт закрыт)
+// Обработка push, когда приложение в фоне или закрыто
 messaging.onBackgroundMessage((payload) => {
-  console.log('[SW] Получено фоновое сообщение:', payload);
-  
-  const notificationTitle = payload.notification?.title || 'Новое сообщение';
-  const notificationOptions = {
-    body: payload.notification?.body || 'У тебя новое сообщение в мессенджере',
-    icon: '/icon.png' // Можешь потом добавить картинку
-  };
+  const { title, body, icon } = payload.notification || {};
+  self.registration.showNotification(title || 'Новое сообщение', {
+    body: body || '',
+    icon: icon || '/icon.png',
+    badge: '/badge.png',
+    data: payload.data || {}
+  });
+});
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+// Клик по уведомлению — открыть приложение
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(clients.openWindow('/'));
 });
